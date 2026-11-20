@@ -34,3 +34,12 @@ func (s *CategoryService) GetAllCategories(
 
 	return categories, nil
 }
+
+func (s *CategoryService) GetCategoryByID(ctx context.Context, id string) (domain.Category, error) {
+	category, err := s.categoryRepo.FindByID(ctx, id)
+	if err != nil {
+		return domain.Category{}, fmt.Errorf("Get category by ID: %w", err)
+	}
+
+	return category, nil
+}

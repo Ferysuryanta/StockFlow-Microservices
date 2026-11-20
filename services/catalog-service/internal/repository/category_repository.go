@@ -2,9 +2,11 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/domain"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -65,4 +67,39 @@ func (r *CategoryRepository) FindAll(
 	}
 
 	return categories, nil
+}
+
+func (r *CategoryRepository) FindByID(ctx context.Context, id string) (domain.Category, error) {
+
+	query := `
+			SELECT 
+			id:: text,
+			name,
+			slug,
+			status,
+			created_at,
+			updated_at
+			FROM categories WHERE id = $1
+          `
+
+	var category domain.Category
+
+	err := r.db.QueryRow(ctx, query, id).Scan(
+		&category.ID,
+		&category.Name,
+		&category.Slug,
+		&category.Status,
+		&category.CreatedAt,
+		&category.UpdatedAt,
+	)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return domain.Category{}, domain.ErrCategoryNotFound
+		}
+		return domain.Category{}, fmt.Errorf(
+			"find category by ID: %w", err)
+	}
+
+	return category, nil
 }

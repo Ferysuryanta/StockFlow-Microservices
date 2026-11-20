@@ -63,6 +63,7 @@ func main() {
 
 	// Category Routes
 	mux.HandleFunc("GET /api/v1/categories", categoryHandler.GetAllCategories)
+	mux.HandleFunc("GET /api/v1/categories/{id}", categoryHandler.GetCategoryByID)
 
 	// 7. Configure HTTP server
 	server := &http.Server{

@@ -1,6 +1,11 @@
 package domain
 
-import "time"
+import (
+	"errors"
+	"time"
+)
+
+var ErrCategoryNotFound = errors.New("Category not found")
 
 type Category struct {
 	ID        string    `json:"id"`
