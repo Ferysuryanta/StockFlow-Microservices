@@ -1,0 +1,9 @@
+
+DELETE FROM stock_movements
+WHERE idempotency_key LIKE 'INITIAL-STOCK-%';
+
+DELETE FROM inventories
+WHERE id BETWEEN
+          '50000000-0000-4000-8000-000000000001'::UUID
+          AND
+          '50000000-0000-4000-8000-000000000020'::UUID;
