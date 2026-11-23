@@ -7,6 +7,7 @@ import (
 
 	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/domain"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -102,4 +103,113 @@ func (r *CategoryRepository) FindByID(ctx context.Context, id string) (domain.Ca
 	}
 
 	return category, nil
+}
+
+func (r *CategoryRepository) Create(
+	ctx context.Context, category domain.Category,
+) (domain.Category, error) {
+	query := `
+             INSERT INTO categories (
+                id,
+				name,
+			 	slug,
+				status,
+				created_at,
+				updated_at
+             ) VALUES (
+			   	gen_random_uuid(),
+			   	$1,
+			   	$2,
+			   	'ACTIVE',
+			   	now(),
+			   	now()
+             )
+             RETURNING 
+             id::text,
+             name,
+             slug,
+             status,
+             created_at,
+             updated_at`
+
+	var createdCategory domain.Category
+
+	err := r.db.QueryRow(
+		ctx,
+		query,
+		category.Name,
+		category.Slug).Scan(
+		&createdCategory.ID,
+		&createdCategory.Name,
+		&createdCategory.Slug,
+		&createdCategory.Status,
+		&createdCategory.CreatedAt,
+		&createdCategory.UpdatedAt)
+
+	if err != nil {
+		return domain.Category{}, fmt.Errorf("Create category: %w",
+			handleCategoryDatabaseError(err))
+	}
+
+	return createdCategory, nil
+}
+
+func (r *CategoryRepository) Update(
+	ctx context.Context,
+	id string,
+	category domain.Category) (domain.Category, error) {
+
+	query := `
+         UPDATE categories
+         SET
+            name = $1,
+            slug = $2,
+            updated_at = NOW()
+         WHERE id = $3
+         RETURNING
+           id::text,
+           name,
+           slug,
+           status,
+           created_at,
+           updated_at`
+
+	var updateCategory domain.Category
+
+	err := r.db.QueryRow(
+		ctx,
+		query,
+		category.Name,
+		category.Slug,
+		id,
+	).Scan(
+		&updateCategory.ID,
+		&updateCategory.Name,
+		&updateCategory.Slug,
+		&updateCategory.Status,
+		&updateCategory.CreatedAt,
+		&updateCategory.UpdatedAt,
+	)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return domain.Category{}, domain.ErrCategoryNotFound
+		}
+
+		return domain.Category{}, fmt.Errorf("update category: database operation: %w",
+			handleCategoryDatabaseError(err))
+	}
+
+	return updateCategory, nil
+}
+
+func handleCategoryDatabaseError(err error) error {
+	var pgErr *pgconn.PgError
+
+	if errors.As(err, &pgErr) {
+		if pgErr.Code == "23505" {
+			return domain.ErrCategorySlugAlreadyExists
+		}
+	}
+	return err
 }

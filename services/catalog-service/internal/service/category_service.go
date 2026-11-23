@@ -3,6 +3,8 @@ package service
 import (
 	"context"
 	"fmt"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/domain"
 	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/repository"
@@ -10,6 +12,9 @@ import (
 
 type CategoryRepository interface {
 	FindAll(ctx context.Context) ([]domain.Category, error)
+	FindByID(ctx context.Context, id string) (domain.Category, error)
+	CreateCategory(ctx context.Context, category domain.Category) (domain.Category, error)
+	Update(ctx context.Context, id string, category domain.Category) (domain.Category, error)
 }
 type CategoryService struct {
 	categoryRepo *repository.CategoryRepository
@@ -42,4 +47,70 @@ func (s *CategoryService) GetCategoryByID(ctx context.Context, id string) (domai
 	}
 
 	return category, nil
+}
+
+func (s *CategoryService) CreateCategory(ctx context.Context, category domain.Category) (domain.Category, error) {
+
+	if err := ValidateCategoryInput(&category); err != nil {
+		return domain.Category{}, err
+	}
+
+	// Save category through repository
+	createdCategory, err := s.categoryRepo.Create(ctx, category)
+	if err != nil {
+		return domain.Category{}, fmt.Errorf("create category: %w", err)
+	}
+
+	return createdCategory, nil
+}
+
+func (s *CategoryService) UpdateCategory(
+	ctx context.Context,
+	id string,
+	category domain.Category) (domain.Category, error) {
+
+	// 1. Validate and normalize input
+	if err := ValidateCategoryInput(&category); err != nil {
+		return domain.Category{}, err
+	}
+
+	// 2. Update category through repository
+	updateCategory, err := s.categoryRepo.Update(
+		ctx,
+		id,
+		category)
+
+	if err != nil {
+		return domain.Category{}, fmt.Errorf("Update category: %w", err)
+	}
+
+	// 3. Return updpated category
+	return updateCategory, nil
+}
+
+// Helper Create and Update Categories
+func ValidateCategoryInput(category *domain.Category) error {
+	// Normalize input
+	category.Name = strings.TrimSpace(category.Name)
+	category.Slug = strings.TrimSpace(category.Slug)
+
+	// Validate name
+	if category.Name == "" {
+		return fmt.Errorf("Category name is required")
+	}
+
+	if utf8.RuneCountInString(category.Name) > 100 {
+		return fmt.Errorf("category name must not exceed 100 characters")
+	}
+
+	// Validate slug
+	if category.Slug == "" {
+		return fmt.Errorf("category slug is required")
+	}
+
+	if utf8.RuneCountInString(category.Slug) > 100 {
+		return fmt.Errorf("category slug must not exceed 100 characters")
+	}
+
+	return nil
 }

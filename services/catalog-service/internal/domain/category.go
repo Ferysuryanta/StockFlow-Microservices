@@ -5,7 +5,14 @@ import (
 	"time"
 )
 
-var ErrCategoryNotFound = errors.New("Category not found")
+var (
+	ErrCategoryNotFound = errors.New("category not found")
+
+	ErrCategorySlugAlreadyExists = errors.New(
+		"category slug already exists")
+
+	ErrInvalidCategoryInput = errors.New("invalid category input")
+)
 
 type Category struct {
 	ID        string    `json:"id"`
