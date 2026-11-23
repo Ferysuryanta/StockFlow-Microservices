@@ -173,6 +173,24 @@ func (h *CategoryHandler) UpdateCategory(w http.ResponseWriter, r *http.Request)
 
 }
 
+func (h *CategoryHandler) DeleteCategory(w http.ResponseWriter, r *http.Request) {
+	// 1. Retrieve category ID from URL
+	id := r.PathValue("id")
+
+	// 2. Call service layer
+	err := h.categoryService.DeleteCategory(r.Context(), id)
+
+	// 3. Handle errors
+	if err != nil {
+		log.Printf("Delete category failed: %+v", err)
+		writeCategoryError(w, err)
+		return
+	}
+
+	// 4. Return HTTP 204 No Content
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func writeCategoryError(w http.ResponseWriter, err error) {
 	statusCode := http.StatusInternalServerError
 	message := "Internal server error"
@@ -189,6 +207,10 @@ func writeCategoryError(w http.ResponseWriter, err error) {
 	case errors.Is(err, domain.ErrCategorySlugAlreadyExists):
 		statusCode = http.StatusConflict
 		message = "Category slug already exists"
+
+	case errors.Is(err, domain.ErrCategoryInUse):
+		statusCode = http.StatusConflict
+		message = "Category is being used by products"
 
 	}
 

@@ -15,6 +15,7 @@ type CategoryRepository interface {
 	FindByID(ctx context.Context, id string) (domain.Category, error)
 	CreateCategory(ctx context.Context, category domain.Category) (domain.Category, error)
 	Update(ctx context.Context, id string, category domain.Category) (domain.Category, error)
+	Delete(ctx context.Context, id string) error
 }
 type CategoryService struct {
 	categoryRepo *repository.CategoryRepository
@@ -86,6 +87,27 @@ func (s *CategoryService) UpdateCategory(
 
 	// 3. Return updpated category
 	return updateCategory, nil
+}
+
+func (s *CategoryService) DeleteCategory(
+	ctx context.Context,
+	id string) error {
+
+	// 1. Validate category ID
+	id = strings.TrimSpace(id)
+
+	if id == "" {
+		return fmt.Errorf("%w: category ID is required", domain.ErrInvalidCategoryInput)
+	}
+
+	// 2. Delete category through repository
+	err := s.categoryRepo.Delete(ctx, id)
+	if err != nil {
+		return fmt.Errorf("delete category: %w",
+			err)
+	}
+
+	return nil
 }
 
 // Helper Create and Update Categories

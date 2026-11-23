@@ -203,13 +203,43 @@ func (r *CategoryRepository) Update(
 	return updateCategory, nil
 }
 
-func handleCategoryDatabaseError(err error) error {
-	var pgErr *pgconn.PgError
+func (r *CategoryRepository) Delete(ctx context.Context, id string) error {
+	query := `
+         DELETE FROM categories
+         WHERE id = $1
+         `
 
-	if errors.As(err, &pgErr) {
+	commandTag, err := r.db.Exec(ctx, query, id)
+	if err != nil {
+		return fmt.Errorf("delete category: %w", handleCategoryDeleteError(err))
+	}
+
+	if commandTag.RowsAffected() == 0 {
+		return domain.ErrCategoryNotFound
+	}
+
+	return nil
+}
+
+func handleCategoryDatabaseError(err error) error {
+
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok {
 		if pgErr.Code == "23505" {
 			return domain.ErrCategorySlugAlreadyExists
 		}
 	}
+	return err
+}
+
+func handleCategoryDeleteError(err error) error {
+
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok {
+		switch pgErr.Code {
+		case "23503", "23001":
+			// PostgreSQL foreign_key_violation
+			return domain.ErrCategoryInUse
+		}
+	}
+
 	return err
 }

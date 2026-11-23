@@ -66,6 +66,7 @@ func main() {
 	mux.HandleFunc("GET /api/v1/categories/{id}", categoryHandler.GetCategoryByID)
 	mux.HandleFunc("POST /api/v1/categories", categoryHandler.CreateCategory)
 	mux.HandleFunc("PUT /api/v1/categories/{id}", categoryHandler.UpdateCategory)
+	mux.HandleFunc("DELETE /api/v1/categories/{id}", categoryHandler.DeleteCategory)
 
 	// 7. Configure HTTP server
 	server := &http.Server{

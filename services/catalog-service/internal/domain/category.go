@@ -12,6 +12,9 @@ var (
 		"category slug already exists")
 
 	ErrInvalidCategoryInput = errors.New("invalid category input")
+
+	ErrCategoryInUse = errors.New(
+		"category is being used by products")
 )
 
 type Category struct {
