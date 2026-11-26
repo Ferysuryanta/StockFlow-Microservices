@@ -33,12 +33,15 @@ func main() {
 
 	// 3. Initialize Category Repository
 	categoryRepo := repository.NewCategoryRepository(dbPoll)
+	productRepo := repository.NewProductRepository(dbPoll)
 
 	// 4. Initialize Category Service
 	categoryService := service.NewCategoryService(categoryRepo)
+	productService := service.NewProductService(productRepo)
 
 	// 5. Initialize Category Handler
 	categoryHandler := handler.NewCategoryHandler(categoryService)
+	productHandler := handler.NewProductHandler(productService)
 
 	// 6. Initialize HTTP Router
 	mux := http.NewServeMux()
@@ -67,6 +70,12 @@ func main() {
 	mux.HandleFunc("POST /api/v1/categories", categoryHandler.CreateCategory)
 	mux.HandleFunc("PUT /api/v1/categories/{id}", categoryHandler.UpdateCategory)
 	mux.HandleFunc("DELETE /api/v1/categories/{id}", categoryHandler.DeleteCategory)
+
+	// Product Routes
+	mux.HandleFunc("POST /api/v1/products", productHandler.CreateProduct)
+	mux.HandleFunc("GET /api/v1/products/{id}", productHandler.GetProductByID)
+	mux.HandleFunc("PUT /api/v1/products/{id}", productHandler.UpdateProduct)
+	mux.HandleFunc("DELETE /api/v1/products/{id}", productHandler.DeleteProduct)
 
 	// 7. Configure HTTP server
 	server := &http.Server{

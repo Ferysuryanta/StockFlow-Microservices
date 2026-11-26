@@ -1,0 +1,227 @@
+package handler
+
+import (
+	"encoding/json"
+	"errors"
+	"log"
+	"net/http"
+
+	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/domain"
+	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/handler/dto"
+	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/service"
+)
+
+type ProductHandler struct {
+	productService *service.ProductService
+}
+
+func NewProductHandler(productService *service.ProductService) *ProductHandler {
+	return &ProductHandler{
+		productService: productService,
+	}
+}
+
+func (h *ProductHandler) CreateProduct(w http.ResponseWriter, r *http.Request) {
+
+	var request dto.CreateProductRequest
+
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+
+	if err := decoder.Decode(&request); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{
+			"error": "invalid request body",
+		})
+
+		return
+	}
+
+	product := domain.Product{
+		CategoryID:  request.CategoryID,
+		Name:        request.Name,
+		Description: request.Description,
+		Variants:    make([]domain.ProductVariant, 0, len(request.Variants)),
+	}
+
+	for _, variant := range request.Variants {
+		product.Variants = append(
+			product.Variants,
+			domain.ProductVariant{
+				SKU:        variant.SKU,
+				Barcode:    variant.Barcode,
+				Attributes: variant.Attributes,
+			})
+	}
+
+	createProduct, err := h.productService.CreateProduct(
+		r.Context(),
+		product)
+
+	if err != nil {
+		log.Printf("ERROR CreateProduct: %+v", err)
+		writeProductError(w, err)
+		return
+	}
+
+	response := toProductResponse(createProduct)
+
+	writeJSON(w, http.StatusCreated, response)
+}
+
+func (h *ProductHandler) GetProductByID(w http.ResponseWriter, r *http.Request) {
+
+	id := r.PathValue("id")
+
+	product, err := h.productService.GetProductByID(r.Context(), id)
+
+	if err != nil {
+		log.Printf("ERROR GetProductByID: %+v", err)
+		writeProductError(w, err)
+		return
+	}
+
+	response := toProductResponse(product)
+
+	writeJSON(w, http.StatusOK, response)
+}
+
+func (h *ProductHandler) UpdateProduct(
+	w http.ResponseWriter,
+	r *http.Request) {
+
+	// 1. Get Product ID from URL
+	id := r.PathValue("id")
+
+	// 2. Decode request body into DTO
+	var request dto.UpdateProductRequest
+
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+
+	if err := decoder.Decode(&request); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{
+			"error": "invalid request body",
+		})
+		return
+	}
+
+	// 3. Map DTO into domain product
+	product := domain.Product{
+		CategoryID:  request.CategoryID,
+		Name:        request.Name,
+		Description: request.Description,
+		Status:      request.Status,
+	}
+
+	// 4. Call Product Service
+	updatedProduct, err := h.productService.UpdateProduct(
+		r.Context(),
+		id,
+		product)
+
+	if err != nil {
+		writeProductError(w, err)
+	}
+
+	// 5. Map domain Product into response DTO
+	response := toProductResponse(updatedProduct)
+
+	// 6. Return HTTP 200
+	writeJSON(w, http.StatusOK, response)
+
+}
+
+func (h *ProductHandler) DeleteProduct(
+	w http.ResponseWriter,
+	r *http.Request) {
+
+	// 1. Get product ID form URL
+	id := r.PathValue("id")
+
+	// 2. Call product service
+	err := h.productService.DeleteProduct(r.Context(), id)
+
+	// 3. Handle errors.
+	if err != nil {
+		writeProductError(w, err)
+		return
+	}
+
+	// 4. Return HTTP 204 No Content
+	w.WriteHeader(http.StatusNoContent)
+
+}
+
+func toProductResponse(product *domain.Product) dto.ProductResponse {
+	variants := make(
+		[]dto.ProductVariantResponse,
+		0,
+		len(product.Variants))
+
+	for _, variant := range product.Variants {
+		variants = append(
+			variants,
+			dto.ProductVariantResponse{
+				ID:         variant.ID,
+				ProductID:  variant.ProductID,
+				SKU:        variant.SKU,
+				Barcode:    variant.Barcode,
+				Attributes: variant.Attributes,
+				Status:     variant.Status,
+				CreatedAt:  variant.CreatedAt,
+				UpdatedAt:  variant.UpdatedAt,
+			})
+	}
+
+	return dto.ProductResponse{
+		ID:          product.ID,
+		CategoryID:  product.CategoryID,
+		Name:        product.Name,
+		Description: product.Description,
+		Status:      product.Status,
+		Variants:    variants,
+		CreatedAt:   product.CreatedAt,
+		UpdatedAt:   product.UpdatedAt,
+	}
+}
+
+func writeProductError(
+	w http.ResponseWriter, err error) {
+
+	switch {
+	case errors.Is(err, domain.ErrInvalidProductInput):
+		writeJSON(w, http.StatusBadRequest, map[string]string{
+			"error": err.Error(),
+		})
+
+	case errors.Is(err, domain.ErrProductNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{
+			"error": "product not found",
+		})
+
+	case errors.Is(err, domain.ErrProductBarcodeExists):
+		writeJSON(w, http.StatusConflict, map[string]string{
+			"error": "product barcode already exists",
+		})
+
+	case errors.Is(err, domain.ErrProductCategoryNotFound):
+		writeJSON(w, http.StatusBadRequest, map[string]string{
+			"error": "product category does not exists",
+		})
+
+	default:
+		writeJSON(w, http.StatusInternalServerError, map[string]string{
+			"error": "internal server error",
+		})
+
+	}
+}
+
+func writeJSON(w http.ResponseWriter, statusCode int, data any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(statusCode)
+
+	if err := json.NewEncoder(w).Encode(data); err != nil {
+		return
+	}
+}
