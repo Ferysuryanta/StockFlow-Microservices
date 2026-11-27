@@ -228,6 +228,106 @@ func (r *ProductRepository) FindByID(ctx context.Context, id string) (*domain.Pr
 	return product, nil
 }
 
+func (r *ProductRepository) FindAll(
+	ctx context.Context,
+	limit int,
+	offset int) ([]domain.Product, int64, error) {
+
+	// 1. Retrieve total product count.
+	var total int64
+
+	err := r.db.QueryRow(
+		ctx,
+		`SELECT COUNT(*) FROM products`).Scan(&total)
+
+	if err != nil {
+		return nil, 0, fmt.Errorf("count productL %w", err)
+	}
+
+	// 2. Retrieve products and their variants
+	rows, err := r.db.Query(
+		ctx,
+		`
+		SELECT
+			p.id::text,
+			p.category_id::text,
+			p.name,
+			COALESCE(p.description, ''),
+			p.status,
+			p.created_at,
+			p.updated_at,
+			COALESCE(
+				(
+					SELECT jsonb_agg(
+						jsonb_build_object(
+							'id', pv.id::text,
+							'product_id', pv.product_id::text,
+							'sku', pv.sku,
+							'barcode', COALESCE(pv.barcode, ''),
+							'attributes', pv.attributes,
+							'status', pv.status,
+							'created_at', pv.created_at,
+							'updated_at', pv.updated_at
+						)
+						ORDER BY pv.created_at ASC
+					)
+					FROM product_variants pv
+					WHERE pv.product_id = p.id
+				),
+				'[]'::jsonb
+			) AS variants
+		FROM products p
+		ORDER BY p.created_at DESC, p.id DESC
+		LIMIT $1 OFFSET $2
+		`,
+		limit,
+		offset,
+	)
+
+	if err != nil {
+		return nil, 0, fmt.Errorf("find products: %w", err)
+	}
+
+	defer rows.Close()
+
+	// 3. Prepare the result collection
+	products := make([]domain.Product, 0)
+
+	// 4. Iterate through query results.
+	for rows.Next() {
+		var product domain.Product
+		var variantJSON []byte
+
+		err := rows.Scan(
+			&product.ID,
+			&product.CategoryID,
+			&product.Name,
+			&product.Description,
+			&product.Status,
+			&product.CreatedAt,
+			&product.UpdatedAt,
+			&variantJSON)
+
+		if err != nil {
+			return nil, 0, fmt.Errorf("scan product: %w", err)
+		}
+
+		// 5. Convert JSONB variants into GO structs
+		if err := json.Unmarshal(variantJSON, &product.Variants); err != nil {
+			return nil, 0, fmt.Errorf("unmarshal product variants: %w", err)
+		}
+
+		products = append(products, product)
+	}
+
+	// 6. Check errors during row iteration.
+	if err := rows.Err(); err != nil {
+		return nil, 0, fmt.Errorf("iterate products: %w", err)
+	}
+
+	return products, total, nil
+}
+
 func (r *ProductRepository) Update(ctx context.Context, id string, product domain.Product) (*domain.Product, error) {
 
 	updateProduct := &domain.Product{}

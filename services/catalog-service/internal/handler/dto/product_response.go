@@ -23,3 +23,8 @@ type ProductVariantResponse struct {
 	CreatedAt  time.Time      `json:"created_at"`
 	UpdatedAt  time.Time      `json:"updated_at"`
 }
+
+type ProductListResponse struct {
+	Data       []ProductResponse  `json:"data"`
+	Pagination PaginationResponse `json:"pagination"`
+}

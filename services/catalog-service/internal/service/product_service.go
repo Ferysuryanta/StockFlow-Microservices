@@ -13,8 +13,17 @@ import (
 type ProductRepository interface {
 	Create(ctx context.Context, product domain.Product) (*domain.Product, error)
 	FindByID(ctx context.Context, id string) (*domain.Product, error)
+	FindAll(ctx context.Context, limit int, offset int) ([]domain.Product, int64, error)
 	Update(ctx context.Context, id string, product domain.Product) (*domain.Product, error)
 	Delete(ctx context.Context, id string) error
+}
+
+type ProductListResult struct {
+	Products   []domain.Product
+	Page       int
+	Limit      int
+	TotalData  int64
+	TotalPages int64
 }
 
 // ProductService contains product business logic
@@ -96,6 +105,54 @@ func (s *ProductService) CreateProduct(
 	}
 
 	return createProduct, nil
+}
+
+// Get All Product
+func (s *ProductService) GetAllProducts(ctx context.Context, page int, limit int) (*ProductListResult, error) {
+
+	// 1. Validate page
+	if page < 1 {
+		return nil, fmt.Errorf("%w: page must be greater than or equal to 1",
+			domain.ErrInvalidProductInput)
+	}
+
+	// 2. Validate input
+	if limit < 1 || limit > 100 {
+		return nil, fmt.Errorf(
+			"%w: limit must be between 1 and 100",
+			domain.ErrInvalidProductInput)
+	}
+
+	// 3. Calculate database offset
+	offset := (page - 1) * limit
+
+	// 4. Retrieve products from repository
+	products, total, err := s.repo.FindAll(
+		ctx,
+		limit,
+		offset)
+
+	if err != nil {
+		return nil, fmt.Errorf("get all products: %w", err)
+	}
+
+	// 5. Calculate total pages
+	var totalPages int64
+
+	if total > 0 {
+		totalPages = (total + int64(limit) - 1) / int64(limit)
+	}
+
+	// 6. Build service result
+	result := &ProductListResult{
+		Products:   products,
+		Page:       page,
+		Limit:      limit,
+		TotalData:  total,
+		TotalPages: totalPages,
+	}
+
+	return result, nil
 }
 
 // GetProductByID retrieves a product and its variants by ID.

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/domain"
 	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/handler/dto"
@@ -66,6 +67,68 @@ func (h *ProductHandler) CreateProduct(w http.ResponseWriter, r *http.Request) {
 	response := toProductResponse(createProduct)
 
 	writeJSON(w, http.StatusCreated, response)
+}
+
+func (h *ProductHandler) GetAllProducts(w http.ResponseWriter, r *http.Request) {
+	// 1. Read pagination parameters from URL
+
+	query := r.URL.Query()
+
+	page := 1
+	limit := 10
+
+	// 2. Parse limit parameter
+	if pageValue := query.Get("page"); pageValue != "" {
+		parsedPage, err := strconv.Atoi(pageValue)
+		if err != nil {
+			http.Error(w, `{"error": "invalid page parameter"}`, http.StatusBadRequest)
+			return
+		}
+
+		page = parsedPage
+	}
+
+	// 3. Parse limit parameter
+	if limitValue := query.Get("limit"); limitValue != "" {
+		parsedLimit, err := strconv.Atoi(limitValue)
+		if err != nil {
+			http.Error(w, `{"error": "invalid limit parameter"}`, http.StatusBadRequest)
+			return
+		}
+
+		limit = parsedLimit
+	}
+
+	// 4. Call Product Service
+	result, err := h.productService.GetAllProducts(r.Context(),
+		page,
+		limit)
+
+	if err != nil {
+		writeProductError(w, err)
+		return
+	}
+
+	// 5. Convert domain products into response DTOs
+	products := make([]dto.ProductResponse, 0, len(result.Products))
+
+	for _, product := range result.Products {
+		products = append(products, toProductResponse(&product))
+	}
+
+	// 6. Build response DTO
+	response := dto.ProductListResponse{
+		Data: products,
+		Pagination: dto.PaginationResponse{
+			Page:       result.Page,
+			Limit:      result.Limit,
+			TotalData:  result.TotalData,
+			TotalPages: result.TotalPages,
+		},
+	}
+
+	// 7. Return HTTP response
+	writeJSON(w, http.StatusOK, response)
 }
 
 func (h *ProductHandler) GetProductByID(w http.ResponseWriter, r *http.Request) {
