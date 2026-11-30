@@ -81,7 +81,9 @@ func (h *ProductHandler) GetAllProducts(w http.ResponseWriter, r *http.Request) 
 	if pageValue := query.Get("page"); pageValue != "" {
 		parsedPage, err := strconv.Atoi(pageValue)
 		if err != nil {
-			http.Error(w, `{"error": "invalid page parameter"}`, http.StatusBadRequest)
+			writeJSON(w, http.StatusBadRequest, map[string]string{
+				"error": "invalid page parameter",
+			})
 			return
 		}
 
@@ -92,15 +94,24 @@ func (h *ProductHandler) GetAllProducts(w http.ResponseWriter, r *http.Request) 
 	if limitValue := query.Get("limit"); limitValue != "" {
 		parsedLimit, err := strconv.Atoi(limitValue)
 		if err != nil {
-			http.Error(w, `{"error": "invalid limit parameter"}`, http.StatusBadRequest)
+			writeJSON(w, http.StatusBadRequest, map[string]string{
+				"error": "invalid limit parameter",
+			})
 			return
 		}
 
 		limit = parsedLimit
 	}
 
+	filter := domain.ProductFilter{
+		Search:     query.Get("search"),
+		CategoryID: query.Get("category_id"),
+		Status:     query.Get("status"),
+	}
+
 	// 4. Call Product Service
 	result, err := h.productService.GetAllProducts(r.Context(),
+		filter,
 		page,
 		limit)
 
@@ -213,6 +224,58 @@ func (h *ProductHandler) DeleteProduct(
 	// 4. Return HTTP 204 No Content
 	w.WriteHeader(http.StatusNoContent)
 
+}
+
+func (h *ProductHandler) AdvancedSearchProducts(
+	w http.ResponseWriter,
+	r *http.Request) {
+
+	// 1. Decode JSON request body
+	var request dto.AdvancedProductSearchRequest
+
+	decoder := json.NewDecoder(r.Body)
+
+	decoder.DisallowUnknownFields()
+
+	if err := decoder.Decode(&request); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{
+			"error":   "invalid request body",
+			"details": err.Error(),
+		})
+		return
+	}
+
+	// 2. Call Product service
+	result, err := h.productService.AdvancedSearchProducts(
+		r.Context(),
+		request)
+
+	if err != nil {
+		log.Printf("ERROR AdvancedSearchProducts: %+v", err)
+		writeProductError(w, err)
+		return
+	}
+
+	// 3. Convert domain products
+	products := make([]dto.ProductResponse, 0, len(result.Products))
+
+	for _, product := range result.Products {
+		products = append(products, toProductResponse(&product))
+	}
+
+	// 4. Build response
+	response := dto.ProductListResponse{
+		Data: products,
+		Pagination: dto.PaginationResponse{
+			Page:       result.Page,
+			Limit:      request.Limit,
+			TotalData:  result.TotalData,
+			TotalPages: result.TotalPages,
+		},
+	}
+
+	// 5. Return HTTP 200
+	writeJSON(w, http.StatusOK, response)
 }
 
 func toProductResponse(product *domain.Product) dto.ProductResponse {

@@ -23,3 +23,19 @@ type ProductVariant struct {
 	CreatedAt  time.Time      `json:"created_at"`
 	UpdatedAt  time.Time      `json:"updated_at"`
 }
+
+type ProductFilter struct {
+	Search     string
+	CategoryID string
+	Status     string
+}
+
+type AdvancedProductFilter struct {
+	Search      string
+	CategoryIDs []string
+	Statuses    []string
+	Page        int
+	Limit       int
+	SortBy      string
+	SortOrder   string
+}

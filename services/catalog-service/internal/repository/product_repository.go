@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/domain"
 	"github.com/jackc/pgx/v5"
@@ -230,23 +231,49 @@ func (r *ProductRepository) FindByID(ctx context.Context, id string) (*domain.Pr
 
 func (r *ProductRepository) FindAll(
 	ctx context.Context,
+	filter domain.ProductFilter,
 	limit int,
 	offset int) ([]domain.Product, int64, error) {
 
-	// 1. Retrieve total product count.
-	var total int64
+	// 1. Define shared filter conditions
+	const whereClause = `
+              WHERE
+              (
+              	$1 = ''
+				OR p.name ILIKE '%' || $1 || '%'
+				OR COALESCE(p.description, '') ILIKE '%' || $1 || '%'
+      			OR EXISTS (
+					SELECT 1
+					FROM product_variants pv
+					WHERE pv.product_id = p.id
+					AND (
+						pv.sku ILIKE '%' || $1 || '%'
+						OR COALESCE(pv.barcode, '') ILIKE '%' || $1 || '%'
+					)
+				)
+			  )
+              AND ($2 = '' OR p.category_id::text = $2)
+              AND ($3 = '' OR p.status = $3)`
+
+	// 2. Count matching products
+	countQuery :=
+		`SELECT COUNT(*) FROM products p ` + whereClause
+
+	var totalData int64
 
 	err := r.db.QueryRow(
 		ctx,
-		`SELECT COUNT(*) FROM products`).Scan(&total)
+		countQuery,
+		filter.Search,
+		filter.CategoryID,
+		filter.Status).Scan(&totalData)
 
 	if err != nil {
 		return nil, 0, fmt.Errorf("count productL %w", err)
 	}
 
-	// 2. Retrieve products and their variants
-	rows, err := r.db.Query(
-		ctx,
+	// 3. Fetch products with their variants
+	query :=
 		`
 		SELECT
 			p.id::text,
@@ -277,9 +304,17 @@ func (r *ProductRepository) FindAll(
 				'[]'::jsonb
 			) AS variants
 		FROM products p
+		` + whereClause + `
 		ORDER BY p.created_at DESC, p.id DESC
-		LIMIT $1 OFFSET $2
-		`,
+		LIMIT $4 OFFSET $5
+		`
+
+	rows, err := r.db.Query(
+		ctx,
+		query,
+		filter.Search,
+		filter.CategoryID,
+		filter.Status,
 		limit,
 		offset,
 	)
@@ -290,10 +325,10 @@ func (r *ProductRepository) FindAll(
 
 	defer rows.Close()
 
-	// 3. Prepare the result collection
+	// 4. Prepare result slice
 	products := make([]domain.Product, 0)
 
-	// 4. Iterate through query results.
+	// 5. Iterate database rows
 	for rows.Next() {
 		var product domain.Product
 		var variantJSON []byte
@@ -312,7 +347,7 @@ func (r *ProductRepository) FindAll(
 			return nil, 0, fmt.Errorf("scan product: %w", err)
 		}
 
-		// 5. Convert JSONB variants into GO structs
+		// 6. Convert JSONB variants into GO structs
 		if err := json.Unmarshal(variantJSON, &product.Variants); err != nil {
 			return nil, 0, fmt.Errorf("unmarshal product variants: %w", err)
 		}
@@ -320,12 +355,209 @@ func (r *ProductRepository) FindAll(
 		products = append(products, product)
 	}
 
-	// 6. Check errors during row iteration.
+	// 7. Check errors during row iteration.
 	if err := rows.Err(); err != nil {
 		return nil, 0, fmt.Errorf("iterate products: %w", err)
 	}
 
-	return products, total, nil
+	return products, totalData, nil
+}
+
+func (r *ProductRepository) FindAllAdvanced(
+	ctx context.Context,
+	filter domain.AdvancedProductFilter) ([]domain.Product, int64, error) {
+
+	// 1. Build dynamic WHERE conditions
+	conditions := make([]string, 0)
+	args := make([]any, 0)
+
+	// Search by product name, description, SKU, or Barcode
+	if filter.Search != "" {
+		// Add wildcard to search parameter
+		searchValue := "%" + filter.Search + "%"
+
+		args = append(args, searchValue)
+
+		searchParam := len(args)
+
+		conditions = append(conditions, fmt.Sprintf(`
+        (
+            p.name ILIKE $%d
+            OR COALESCE(p.description, '') ILIKE $%d
+            OR EXISTS (
+                SELECT 1
+                FROM product_variants pv
+                WHERE pv.product_id = p.id
+                AND (
+                    pv.sku ILIKE $%d
+                    OR COALESCE(pv.barcode, '') ILIKE $%d
+                )
+            )
+        )
+    `,
+			searchParam,
+			searchParam,
+			searchParam,
+			searchParam,
+		))
+	}
+
+	// Filter by multiple categories
+	if len(filter.CategoryIDs) > 0 {
+		args = append(args, filter.CategoryIDs)
+		categoryParam := len(args)
+
+		conditions = append(conditions,
+			fmt.Sprintf("p.category_id = ANY($%d::uuid[])",
+				categoryParam))
+	}
+
+	// Filter by multiple statuses
+	if len(filter.Statuses) > 0 {
+		args = append(args, filter.Statuses)
+		statusParam := len(args)
+
+		conditions = append(conditions,
+			fmt.Sprintf("p.status = ANY($%d::text[])",
+				statusParam))
+	}
+
+	// 2. Combine WHERE conditions
+	whereClause := ""
+
+	if len(conditions) > 0 {
+		whereClause = " WHERE " + strings.Join(conditions, " AND ")
+	}
+
+	// 3. Count matching products.
+	countQuery := `
+		 SELECT COUNT(*)
+         FROM products p ` + whereClause
+
+	var totalData int64
+
+	err := r.db.QueryRow(ctx,
+		countQuery,
+		args...).Scan(&totalData)
+
+	if err != nil {
+		return nil, 0, fmt.Errorf(
+			"count advanced search products: %w", err)
+	}
+
+	// 4. Resolve sorting using a whitelist.
+	sortColumns := map[string]string{
+		"created_at": "p.created_at",
+		"updated_at": "p.updated_at",
+		"name":       "p.name",
+	}
+
+	sortColumn := sortColumns[filter.SortBy]
+
+	// 5. Calculated pagination offset.
+	offset := (filter.Page - 1) * filter.Limit
+
+	// 6. Build product query.
+	query := fmt.Sprintf(`
+        SELECT
+            p.id::text,
+            p.category_id::text,
+            p.name,
+            COALESCE(p.description, ''),
+            p.status,
+            p.created_at,
+            p.updated_at,
+            COALESCE(
+                (
+                    SELECT jsonb_agg(
+                        jsonb_build_object(
+                            'id', pv.id::text,
+                            'product_id', pv.product_id::text,
+                            'sku', pv.sku,
+                            'barcode', COALESCE(pv.barcode, ''),
+                            'attributes', pv.attributes,
+                            'status', pv.status,
+                            'created_at', pv.created_at,
+                            'updated_at', pv.updated_at
+                        )
+                        ORDER BY pv.created_at ASC
+                    )
+                    FROM product_variants pv
+                    WHERE pv.product_id = p.id
+                ),
+                '[]'::jsonb
+            ) AS variants
+        FROM products p
+        %s
+        ORDER BY %s %s, p.id DESC
+        LIMIT $%d OFFSET $%d
+    `,
+		whereClause,
+		sortColumn,
+		filter.SortOrder,
+		len(args)+1,
+		len(args)+2,
+	)
+
+	// 7. Append pagination arguments.
+	queryArgs := append([]any{}, args...)
+	queryArgs = append(queryArgs, filter.Limit, offset)
+
+	// 8. Execute query
+	rows, err := r.db.Query(
+		ctx,
+		query,
+		queryArgs...)
+
+	if err != nil {
+		return nil, 0, fmt.Errorf(
+			"find advanced search products: %w", err)
+	}
+
+	defer rows.Close()
+
+	// 9. Prepare result
+	products := make([]domain.Product, 0)
+
+	// 10. Scan database rows
+	for rows.Next() {
+		var product domain.Product
+		var variantJSON []byte
+
+		err := rows.Scan(
+			&product.ID,
+			&product.CategoryID,
+			&product.Name,
+			&product.Description,
+			&product.Status,
+			&product.CreatedAt,
+			&product.UpdatedAt,
+			&variantJSON)
+
+		if err != nil {
+			return nil, 0, fmt.Errorf(
+				"scan advanced search product: %w", err)
+		}
+
+		// Convert JSONB variants into Go structs
+		if err := json.Unmarshal(
+			variantJSON,
+			&product.Variants); err != nil {
+			return nil, 0, fmt.Errorf(
+				"unmarshal advanced search product variants: %w", err)
+		}
+
+		products = append(products, product)
+	}
+
+	// 11. Check iteration errors.
+	if err := rows.Err(); err != nil {
+		return nil, 0, fmt.Errorf(
+			"iterated advanced search products: %w", err)
+	}
+
+	return products, totalData, nil
+
 }
 
 func (r *ProductRepository) Update(ctx context.Context, id string, product domain.Product) (*domain.Product, error) {

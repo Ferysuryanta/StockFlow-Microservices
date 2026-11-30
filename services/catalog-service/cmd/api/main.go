@@ -77,6 +77,7 @@ func main() {
 	mux.HandleFunc("PUT /api/v1/products/{id}", productHandler.UpdateProduct)
 	mux.HandleFunc("DELETE /api/v1/products/{id}", productHandler.DeleteProduct)
 	mux.HandleFunc("GET /api/v1/products", productHandler.GetAllProducts)
+	mux.HandleFunc("POST /api/v1/products/search", productHandler.AdvancedSearchProducts)
 
 	// 7. Configure HTTP server
 	server := &http.Server{

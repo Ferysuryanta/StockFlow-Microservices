@@ -3,19 +3,24 @@ package service
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/domain"
+	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/handler/dto"
 )
 
 // ProductRepository defines the operations required by ProductService.
 type ProductRepository interface {
 	Create(ctx context.Context, product domain.Product) (*domain.Product, error)
 	FindByID(ctx context.Context, id string) (*domain.Product, error)
-	FindAll(ctx context.Context, limit int, offset int) ([]domain.Product, int64, error)
+	FindAll(ctx context.Context, filter domain.ProductFilter, limit int, offset int) ([]domain.Product, int64, error)
 	Update(ctx context.Context, id string, product domain.Product) (*domain.Product, error)
 	Delete(ctx context.Context, id string) error
+	FindAllAdvanced(
+		ctx context.Context,
+		filter domain.AdvancedProductFilter) ([]domain.Product, int64, error)
 }
 
 type ProductListResult struct {
@@ -108,7 +113,8 @@ func (s *ProductService) CreateProduct(
 }
 
 // Get All Product
-func (s *ProductService) GetAllProducts(ctx context.Context, page int, limit int) (*ProductListResult, error) {
+func (s *ProductService) GetAllProducts(ctx context.Context, filter domain.ProductFilter,
+	page int, limit int) (*ProductListResult, error) {
 
 	// 1. Validate page
 	if page < 1 {
@@ -123,12 +129,31 @@ func (s *ProductService) GetAllProducts(ctx context.Context, page int, limit int
 			domain.ErrInvalidProductInput)
 	}
 
+	filter.Search = strings.TrimSpace(filter.Search)
+	filter.CategoryID = strings.TrimSpace(filter.CategoryID)
+
+	if filter.CategoryID != "" && !isValidUUID(filter.CategoryID) {
+		return nil, fmt.Errorf(
+			"%w: invalid category ID format",
+			domain.ErrInvalidProductInput)
+	}
+
+	filter.Status = strings.TrimSpace(filter.Status)
+	if filter.Status != "" &&
+		filter.Status != "ACTIVE" &&
+		filter.Status != "INACTIVE" {
+		return nil, fmt.Errorf(
+			"%w: status must be ACTIVE or INACTIVE",
+			domain.ErrInvalidProductInput)
+	}
+
 	// 3. Calculate database offset
 	offset := (page - 1) * limit
 
 	// 4. Retrieve products from repository
-	products, total, err := s.repo.FindAll(
+	products, totalData, err := s.repo.FindAll(
 		ctx,
+		filter,
 		limit,
 		offset)
 
@@ -139,8 +164,8 @@ func (s *ProductService) GetAllProducts(ctx context.Context, page int, limit int
 	// 5. Calculate total pages
 	var totalPages int64
 
-	if total > 0 {
-		totalPages = (total + int64(limit) - 1) / int64(limit)
+	if totalData > 0 {
+		totalPages = (totalData + int64(limit) - 1) / int64(limit)
 	}
 
 	// 6. Build service result
@@ -148,7 +173,7 @@ func (s *ProductService) GetAllProducts(ctx context.Context, page int, limit int
 		Products:   products,
 		Page:       page,
 		Limit:      limit,
-		TotalData:  total,
+		TotalData:  totalData,
 		TotalPages: totalPages,
 	}
 
@@ -240,4 +265,157 @@ func (s *ProductService) DeleteProduct(
 	}
 
 	return nil
+}
+
+func (s *ProductService) AdvancedSearchProducts(ctx context.Context, request dto.AdvancedProductSearchRequest) (
+	*ProductListResult, error) {
+
+	// 1. Convert DTO to Domain Filter
+	filter := domain.AdvancedProductFilter{
+		Search:      request.Search,
+		CategoryIDs: request.CategoryIDs,
+		Statuses:    request.Statuses,
+		Page:        request.Page,
+		Limit:       request.Limit,
+		SortBy:      request.SortBy,
+		SortOrder:   request.SortOrder,
+	}
+
+	// 2. Normalize and validate
+	filter, err := normalizeAdvancedProductFilter(filter)
+	if err != nil {
+		return nil, err
+	}
+
+	// 3. Call Repository
+	products, totalData, err := s.repo.FindAllAdvanced(ctx, filter)
+	if err != nil {
+		return nil, fmt.Errorf("advanced search products: %w", err)
+	}
+
+	// 4. Calculate total pages
+	totalPages := int64(0)
+
+	if totalData > 0 {
+		totalPages = (totalData + int64(request.Page) - 1) / int64(filter.Limit)
+	}
+
+	// 5. Return result
+	return &ProductListResult{
+		Products:   products,
+		Page:       filter.Page,
+		Limit:      filter.Limit,
+		TotalData:  totalData,
+		TotalPages: totalPages,
+	}, nil
+}
+
+func normalizeAdvancedProductFilter(
+	filter domain.AdvancedProductFilter) (domain.AdvancedProductFilter, error) {
+
+	// 1. Normalize search keyword
+	filter.Search = strings.TrimSpace(filter.Search)
+
+	// 2. Apply pagination defaults.
+	if filter.Page == 0 {
+		filter.Page = 1
+	}
+
+	if filter.Limit == 0 {
+		filter.Limit = 10
+	}
+
+	if filter.Page < 1 {
+		return filter, fmt.Errorf(
+			"%w: Page must be greater than or equal to 1",
+			domain.ErrInvalidProductInput)
+	}
+
+	if filter.Limit < 1 || filter.Limit > 100 {
+		return filter, fmt.Errorf(
+			"%w: limit must be between 1 and 100",
+			domain.ErrInvalidProductInput)
+	}
+
+	// 3. Validate and normalize category IDs
+	normalizeCategoryIDs := make([]string, 0, len(filter.CategoryIDs))
+
+	for _, categoryID := range filter.CategoryIDs {
+		categoryID = strings.TrimSpace(categoryID)
+
+		if !isValidUUID(categoryID) {
+			return filter, fmt.Errorf(
+				"%w: invalid category ID format: %s",
+				domain.ErrInvalidProductInput,
+				categoryID)
+		}
+
+		normalizeCategoryIDs = append(normalizeCategoryIDs, categoryID)
+	}
+
+	filter.CategoryIDs = normalizeCategoryIDs
+
+	// 4. Validate
+	normalizedStatuses := make([]string, 0, len(filter.Statuses))
+
+	for _, status := range filter.Statuses {
+		status = strings.ToUpper(strings.TrimSpace(status))
+
+		if status != "ACTIVE" && status != "INACTIVE" {
+			return filter, fmt.Errorf(
+				"%w: invalid product status: %s",
+				domain.ErrInvalidProductInput,
+				status)
+		}
+
+		normalizedStatuses = append(normalizedStatuses, status)
+	}
+
+	filter.Statuses = normalizedStatuses
+
+	// 5. Validate sorting column.
+	filter.SortBy = strings.ToLower(strings.TrimSpace(filter.SortBy))
+
+	if filter.SortBy == "" {
+		filter.SortBy = "created_at"
+	}
+
+	allowedSortFields := map[string]bool{
+		"created_at": true,
+		"updated_at": true,
+		"name":       true,
+	}
+
+	if !allowedSortFields[filter.SortBy] {
+		return filter, fmt.Errorf(
+			"%w: unsupported sort field: %s",
+			domain.ErrInvalidProductInput,
+			filter.SortBy)
+	}
+
+	// 6. Validate sorting direction
+	filter.SortOrder = strings.ToUpper(strings.TrimSpace(filter.SortOrder))
+
+	if filter.SortOrder == "" {
+		filter.SortOrder = "DESC"
+	}
+
+	if filter.SortOrder != "ASC" && filter.SortOrder != "DESC" {
+		return filter, fmt.Errorf(
+			"%w: sort order must be ASC or DESC",
+			domain.ErrInvalidProductInput)
+	}
+
+	return filter, nil
+}
+
+func isValidUUID(value string) bool {
+	uuidPattern := `^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`
+
+	matched, err := regexp.MatchString(uuidPattern, value)
+	if err != nil {
+		return false
+	}
+
+	return matched
 }
