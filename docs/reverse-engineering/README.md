@@ -44,6 +44,9 @@ The target is an **Enterprise Inventory Management Platform** with enterprise-wi
 
 - [Source model inventory](source-model-inventory.md)
 - [Initial H1/H2 catalogue](h1-h2-initial-catalogue.md)
+- [H1/H2 visual evidence checkpoint](h1-h2-visual-evidence-checkpoint.md)
+- [Enterprise foundation visual review](enterprise-foundation-visual-review.md)
+- [Product, Facility, Commercial Rules and Customer Quotation visual review](product-facility-commercial-visual-review.md)
 - [Supplementary model catalogue](supplementary-model-catalogue.md)
 - [Variant comparison](variant-comparison.md)
 - [Canonical domain map](canonical-domain-map.md)
