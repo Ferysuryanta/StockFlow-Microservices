@@ -47,6 +47,8 @@ The target is an **Enterprise Inventory Management Platform** with enterprise-wi
 - [H1/H2 visual evidence checkpoint](h1-h2-visual-evidence-checkpoint.md)
 - [Enterprise foundation visual review](enterprise-foundation-visual-review.md)
 - [Product, Facility, Commercial Rules and Customer Quotation visual review](product-facility-commercial-visual-review.md)
+- [Commercial and Operations visual review](commercial-operations-visual-review.md)
+- [Variant semantic delta review](variant-semantic-delta-review.md)
 - [Supplementary model catalogue](supplementary-model-catalogue.md)
 - [Variant comparison](variant-comparison.md)
 - [Canonical domain map](canonical-domain-map.md)
