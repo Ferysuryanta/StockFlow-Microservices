@@ -577,3 +577,8 @@ The current verified implementation focus is the Catalog Service. The following 
 - Kubernetes deployment and CI/CD workflows.
 
 Contributions and future implementation should keep this README and the detailed documents under `docs/` aligned with the actual codebase.
+
+
+## Local quality checks
+
+Run `make check` from the repository root to check Go formatting, tests (race detector), and static analysis for Catalog and Inventory. `make fmt` formats Go source files. The current Order service is migration-only and is not yet included in Go checks.
