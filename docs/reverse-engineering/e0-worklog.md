@@ -14,7 +14,7 @@
 - Extracted H1 and H2 initial entity/attribute samples.
 - Added a first-pass catalogue of supplementary source diagrams covering party, organization, product, category, customer, sales, order, pricing, agreement, inventory, shipment, billing, payment, fixed asset, work effort, communication event, document, approval, facility, position, registration, relationship and regional concepts.
 - Added a text-level variant comparison. Similarity metrics are explicitly treated as extraction diagnostics, not semantic equivalence.
-- Reconfirmed that text extraction does not preserve all diagram connector semantics.\n- Re-audited current branch source files and added `second-pass-audit.md` with confirmed code/configuration/migration findings.\n- Corrected README service-status wording: Inventory has a minimal health runtime and schema migrations; Order has schema migrations but no Go runtime/business API.
+- Reconfirmed that text extraction does not preserve all diagram connector semantics.\n- Re-audited current branch source files and added `second-pass-audit.md` with confirmed code/configuration/migration findings.\n- Confirmed a critical Inventory migration-chain incompatibility: migration 000001 already defines variant columns/constraints that migration 000002 attempts to add/drop as if the old schema were present.\n- Confirmed the Order seed migration contains shell/query text inside a numeric value tuple.\n- Updated the repository schema relationship matrix to label Inventory's final schema as unverified until the migration chain is reconciled.\n- Corrected README service-status wording: Inventory has a minimal health runtime and schema migrations; Order has schema migrations but no Go runtime/business API.
 
 ## E0 deliverables
 
@@ -44,7 +44,7 @@
 - Capture connector endpoints and cardinalities only where visually legible.
 - Resolve source-specific naming inconsistencies and preserve original labels.
 - Produce a complete source-to-canonical mapping and decision rationale.
-- Validate the inventory and source hashes against the original archive in the current work session.\n- Rebuild `docs/database-schema-audit.txt` from current migration files; the checked-in extract is stale for Inventory schema evolution.\n- Confirm all migration filenames and down migrations directly from the repository tree.
+- Validate the inventory and source hashes against the original archive in the current work session.\n- Rebuild `docs/database-schema-audit.txt` from current migration files; the checked-in extract is stale for Inventory schema evolution.\n- Reconcile Inventory migration 000001/000002 before any clean-install run.\n- Inspect all remaining Inventory migration files and down migrations; GitHub search has not yet established their exact paths/content.\n- Confirm all migration filenames and down migrations directly from the repository tree.
 
 ## Gate before coding
 
