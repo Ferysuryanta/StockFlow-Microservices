@@ -122,7 +122,7 @@ See `docs/architecture/` for C4 diagrams, service boundaries, communication patt
 | Synchronous API | REST / gRPC | Client and service communication |
 | Containerization | Docker / Docker Compose | Local development environment |
 | Orchestration | Kubernetes (kind or minikube) | Later local deployment phase |
-| CI | GitHub Actions | Planned automation |
+| CI | GitHub Actions | Implemented baseline checks for Catalog, Inventory and PostgreSQL clean-install migrations |
 | Observability | Prometheus / Grafana | Planned metrics and dashboards |
 
 The project is designed to run locally without requiring paid cloud accounts or AWS, GCP, or Azure infrastructure.
@@ -602,8 +602,16 @@ Contributions and future implementation should keep this README and the detailed
 Run `make check` from the repository root to check Go formatting, tests (race detector), and static analysis for Catalog and Inventory. `make fmt` formats Go source files. The current Order service is migration-only and is not yet included in Go checks.
 
 
+- `docs/quality/engineering-quality-gate.md` — evidence-based assessment of current CI, testing, security, reliability and release gates.
+
 ## Enterprise Enhancement Workstream
 
 The enterprise target is an **Enterprise Inventory Management Platform**. Source model identifiers such as H1 and H2 remain unchanged for traceability; project-aligned aliases are documented in `docs/reverse-engineering/source-register.md`. The consolidated enhancement programme, evidence standards, process validation, context ownership, and E3–E6 design gates are maintained in `docs/enterprise/`.
 
 These are working design artefacts, not evidence that all enterprise capabilities have been implemented. See [Enterprise Enhancement](docs/enterprise/README.md) and the [prioritized enhancement backlog](docs/enterprise/enhancement-backlog.md).
+
+
+## Quality evidence
+
+- [Engineering Quality Gate](docs/quality/engineering-quality-gate.md)
+- [Repository Traceability Revalidation](docs/quality/repository-traceability-revalidation.md)

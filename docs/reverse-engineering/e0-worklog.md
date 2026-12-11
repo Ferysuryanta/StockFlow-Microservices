@@ -79,3 +79,29 @@ No enterprise schema redesign or domain feature implementation should begin unti
 ## Implementation and CI checkpoint
 
 PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go formatting, race-enabled tests and vet, plus PostgreSQL 18 clean-install migrations and seed assertions for Catalog, Inventory and Order. This does not verify upgrade safety for persistent databases or imply that Inventory/Order business APIs are implemented.
+
+
+## Single-PR enterprise enhancement checkpoint — 2026-12-12
+
+- Working branch: `feature/stockflow-enterprise-single-pr`, created from current `main`.
+- Added `docs/quality/engineering-quality-gate.md` with current-state evidence, CI run references, reconciliation of historical audit findings, P0/P1/P2 gates, and explicit verification limitations.
+- Linked the quality gate from the root README.
+- Current CI baseline inspected at commit `05e7a7daf62dc953e32f23121a947598d833ac85`: Catalog Go checks, Inventory Go checks, and PostgreSQL 18 migration smoke all passed in the latest two inspected push runs.
+- Rechecked current Catalog `UpdateProduct` handler: error path now returns correctly; historical AUD-01 must not be treated as an active defect.
+- Rechecked Inventory migration 000002: current file is an explicit no-op to preserve migration numbering after the variant-based schema baseline. Clean-install CI does not repair or prove safety for previously diverged persistent databases.
+- Rechecked Order seed migration 000003: current file contains valid-looking SQL tuples; CI applies it successfully on a clean PostgreSQL database.
+- E0 remains incomplete: exhaustive source attribute/key/relationship evidence and full traceability are still open.
+- No domain runtime, schema redesign, Kafka integration, security feature or production readiness is claimed by this documentation checkpoint.
+- Next: continue E0 evidence and repository-to-source traceability, then implement the next approved vertical slice with tests and migration verification. Keep all changes on this branch for the single final PR.
+
+
+## Single-PR continuation — repository traceability revalidation — 2026-12-12
+
+- Revalidated the historical repository audit against the current baseline and active branch.
+- Added `docs/quality/repository-traceability-revalidation.md` to distinguish current implementation evidence from stale audit observations.
+- Recorded current bounded-context status: Catalog implemented foundation; Inventory partial runtime/schema; Order schema-only; Party, Procurement, Fulfillment, Pricing/Billing/Payment and IAM/integration capabilities remain proposed or unimplemented as stated.
+- Reconciled historical findings: CI and automated tests now exist; Catalog UpdateProduct error return and advanced-search total-page calculation are corrected in the current baseline; Inventory 000002 is a documented no-op; Order seed is applied successfully by clean-install CI.
+- CI run `48835552142` on branch commit `cb4c60eb2f47755b65b039ad0f1ca0533b3b92bb` completed successfully across Catalog Go checks, Inventory Go checks, and PostgreSQL 18 migration smoke.
+- Added the revalidation document to the root README.
+- Evidence boundary: the complete original 42-PDF source archive is not mounted in the current execution environment. Two H1/H2 PDFs and the existing adoption traceability CSV are present locally, but they are insufficient to claim a new exhaustive E0 matrix. No source attributes, keys or cardinalities were invented in this checkpoint.
+- E0 remains open. Next meaningful work requires restoring/accessing the complete source archive or choosing an independently approved implementation slice with business invariants.
