@@ -4,7 +4,7 @@ StockFlow is a local-first business management platform designed to help small a
 
 The project is also an architecture and engineering learning initiative focused on building production-minded backend systems with Go, Python, PostgreSQL, Kafka, and containerized infrastructure.
 
-> **Project status:** Active development. The Catalog Service is the first implemented service. Inventory, Order, User, event-driven workflows, gateway integration, and production deployment remain planned or in progress unless explicitly marked otherwise below.
+> **Project status:** Active development. The Catalog Service is the only service with a documented business API implementation. Inventory and Order already contain database migrations; Inventory also has a minimal health-check runtime. Their business APIs and workflows remain unimplemented. User, event-driven workflows, gateway integration, and production deployment remain planned or in progress unless explicitly marked otherwise below.
 
 ---
 
@@ -53,10 +53,10 @@ The initial business scope is organized around these capabilities:
 | Capability | Purpose | Status |
 |---|---|---|
 | Product Catalog | Maintain categories, products, and variants | Implemented foundation |
-| Inventory Management | Track stock balances and movements | Planned |
-| Stock Reservation | Reserve stock for order fulfillment | Planned |
+| Inventory Management | Track stock balances and movements | Database schema foundation present; business API pending |
+| Stock Reservation | Reserve stock for order fulfillment | Database schema foundation present; business workflow/API pending |
 | Procurement | Record supplier purchasing and goods received | Planned; may initially be a module |
-| Sales & Orders | Manage customer orders and lifecycle | Planned |
+| Sales & Orders | Manage customer orders and lifecycle | Database schema foundation present; business API pending |
 | Payment Processing | Support asynchronous payment workflow | Architecture decision recorded; implementation pending |
 | Cost and Profit | Track product cost and gross profit | Planned |
 | Dashboard and Reporting | Provide operational visibility | Planned |
@@ -182,7 +182,7 @@ The service uses PostgreSQL database `catalog_db`.
 
 ### 2. Inventory Service — Go
 
-**Status: Planned / not yet documented as implemented.**
+**Status: Runtime foundation present (health endpoint) and database migrations present; inventory business APIs are not implemented.**
 
 Intended responsibilities:
 
@@ -195,7 +195,7 @@ Intended responsibilities:
 
 ### 3. Order Service — Go
 
-**Status: Planned / not yet documented as implemented.**
+**Status: Database migrations present; no Order Service Go application/runtime or business API is currently implemented.**
 
 Intended responsibilities:
 
@@ -391,7 +391,7 @@ erDiagram
 
 The Catalog schema uses UUID identifiers, foreign keys, unique constraints, CHECK constraints, and indexes. The detailed verified schema is documented in `docs/database/catalog-database.md`.
 
-Inventory and Order database schemas are not represented as implemented until their migrations and tables are verified.
+Inventory and Order have migration-defined schema foundations, but their runtime tables and migration histories must still be verified in a clean local database. This is not equivalent to completed service implementations.
 
 ---
 
