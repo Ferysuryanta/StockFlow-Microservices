@@ -1,0 +1,51 @@
+# Enterprise Reverse Engineering — StockFlow
+
+**Status:** E0 in progress  
+**Baseline branch:** `main`  
+**Working branch:** `feature/enterprise-reverse-engineering`
+
+## Purpose
+
+This work establishes an evidence-traceable enterprise business and data model for StockFlow. H1, H2, and supplementary logical data model diagrams are source material. Existing StockFlow code and migrations are implementation evidence, not automatically the target model.
+
+The target is an **Enterprise Inventory Management Platform** with enterprise-wide business capability coverage. The design approach is **Architecture-led Redesign with Incremental Implementation**: redesign where it materially improves the domain model, preserve sound implementation, and evolve schemas through explicit migrations.
+
+## Source-of-truth rules
+
+1. Preserve original source entity and attribute names in the source catalogue.
+2. Distinguish source-derived facts from interpretation and proposed StockFlow extensions.
+3. Never infer a PK, FK, data type, nullability, or cardinality when the source diagram does not establish it.
+4. Record the source document and version for every entity and relationship.
+5. Classify each source concept as **ADOPT**, **ADAPT**, **DEFER**, or **REJECT**, with rationale.
+6. Do not treat a logical diagram as a complete physical schema.
+7. Do not modify existing migrations in place. Schema changes must be additive and have a migration/backfill/rollback plan.
+8. Do not split every entity or business capability into a microservice. Bounded contexts and data ownership drive service boundaries.
+
+## E0 deliverables
+
+| ID | Deliverable | Status |
+|---|---|---|
+| E0-A | Source document inventory and version/duplicate analysis | Initial manifest recorded |
+| E0-B | Entity and attribute catalogue per source | In progress |
+| E0-C | PK/FK, relationship and cardinality matrix | Not complete |
+| E0-D | Cross-model entity consolidation | Draft only |
+| E0-E | ADOPT / ADAPT / DEFER / REJECT traceability | Draft only |
+| E0-F | Repository-to-model traceability and gap analysis | Initial audit recorded |
+| E0-G | Enterprise Architecture Baseline | Pending E0-A through E0-F |
+
+## Evidence labels
+
+- **[S] Source-explicit:** directly visible in a source diagram or repository artifact.
+- **[I] Interpretation:** a reasoned reading of a diagram or relationship.
+- **[P] Proposed:** a StockFlow design addition not established by the source.
+- **[U] Unknown:** source evidence is insufficient.
+
+## Documents
+
+- [Source model inventory](source-model-inventory.md)
+- [Repository traceability](repository-traceability.md)
+- [Enterprise capability baseline](enterprise-capability-baseline.md)
+
+## Change control
+
+This phase is documentation and analysis first. No production service code, database migrations, or destructive schema changes should be made until the Enterprise Architecture Baseline and migration strategy are reviewed.
