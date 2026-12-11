@@ -54,3 +54,72 @@ jobs:
       - name: Run go vet
         working-directory: ${{ matrix.directory }}
         run: go vet ./...
+
+  migration-smoke:
+    name: PostgreSQL 18 migration smoke test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: stockflow_admin
+          POSTGRES_PASSWORD: stockflow_ci_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U stockflow_admin -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Create service databases
+        env:
+          PGPASSWORD: stockflow_ci_password
+        run: |
+          createdb -h localhost -U stockflow_admin catalog_db
+          createdb -h localhost -U stockflow_admin inventory_db
+          createdb -h localhost -U stockflow_admin order_db
+
+      - name: Apply Catalog schema and seed
+        env:
+          PGPASSWORD: stockflow_ci_password
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d catalog_db -f services/catalog-service/migrations/000001_create_catalog_schema.up.sql
+          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d catalog_db -f services/catalog-service/migrations/000002_seed_catalog_data.up.sql
+
+      - name: Apply Inventory schema and seed
+        env:
+          PGPASSWORD: stockflow_ci_password
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d inventory_db -f services/inventory-service/migrations/000001_create_inventory_schema.up.sql
+          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d inventory_db -f services/inventory-service/migrations/000002_refine_inventory_schema.up.sql
+          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d inventory_db -f services/inventory-service/migrations/000004_seed_inventory_warehouse.up.sql
+          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d inventory_db -f services/inventory-service/migrations/000005_seed_inventory_data.up.sql
+
+      - name: Apply Order schema and seed
+        env:
+          PGPASSWORD: stockflow_ci_password
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d order_db -f services/order-service/migrations/000001_create_order_schema.up.sql
+          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d order_db -f services/order-service/migrations/000002_fix_order_item_variant_uniqueness.up.sql
+          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d order_db -f services/order-service/migrations/000003_seed_order_data.up.sql
+
+      - name: Assert seeded row counts
+        env:
+          PGPASSWORD: stockflow_ci_password
+        run: |
+          test "$(psql -At -h localhost -U stockflow_admin -d catalog_db -c 'SELECT count(*) FROM products')" = "10"
+          test "$(psql -At -h localhost -U stockflow_admin -d catalog_db -c 'SELECT count(*) FROM product_variants')" = "20"
+          test "$(psql -At -h localhost -U stockflow_admin -d inventory_db -c 'SELECT count(*) FROM inventories')" = "20"
+          test "$(psql -At -h localhost -U stockflow_admin -d inventory_db -c 'SELECT count(*) FROM stock_movements')" = "20"
+          test "$(psql -At -h localhost -U stockflow_admin -d order_db -c 'SELECT count(*) FROM orders')" = "5"
+          test "$(psql -At -h localhost -U stockflow_admin -d order_db -c 'SELECT count(*) FROM order_items')" = "10"
