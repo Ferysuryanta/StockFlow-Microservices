@@ -602,6 +602,8 @@ Contributions and future implementation should keep this README and the detailed
 Run `make check` from the repository root to check Go formatting, tests (race detector), and static analysis for Catalog and Inventory. `make fmt` formats Go source files. The current Order service is migration-only and is not yet included in Go checks.
 
 
+- `docs/quality/engineering-quality-gate.md` — evidence-based assessment of current CI, testing, security, reliability and release gates.
+
 ## Enterprise Enhancement Workstream
 
 The enterprise target is an **Enterprise Inventory Management Platform**. Source model identifiers such as H1 and H2 remain unchanged for traceability; project-aligned aliases are documented in `docs/reverse-engineering/source-register.md`. The consolidated enhancement programme, evidence standards, process validation, context ownership, and E3–E6 design gates are maintained in `docs/enterprise/`.
