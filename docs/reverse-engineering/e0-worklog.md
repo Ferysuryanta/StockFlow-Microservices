@@ -2,60 +2,74 @@
 
 ## Current checkpoint
 
-**Working branch:** `feature/enterprise-audit-continuation`  
-**Previous PR:** #2 was merged into `main`; this continuation branch was created from the updated `main`  
-**Code/migration changes:** None  
+**Baseline:** latest `main` after PR #7  
+**Working branch:** `docs/e0-enterprise-foundation-visual-review`  
+**Code/migration changes in this checkpoint:** None  
 **E0 status:** In progress
 
-## Completed in this checkpoint
+## Completed evidence and repository work
 
-- Inspected the supplied archive: 42 PDFs, 34 unique SHA-256 content groups (rechecked 2026-12-11).
-- Identified seven exact duplicate groups and seven distinct-content variant families.
-- Extracted H1 and H2 initial entity/attribute samples.
-- Added a first-pass catalogue of supplementary source diagrams covering party, organization, product, category, customer, sales, order, pricing, agreement, inventory, shipment, billing, payment, fixed asset, work effort, communication event, document, approval, facility, position, registration, relationship and regional concepts.
-- Added a text-level variant comparison. Similarity metrics are explicitly treated as extraction diagnostics, not semantic equivalence.
-- Reconfirmed that text extraction does not preserve all diagram connector semantics.\n- Rechecked archive SHA-256: 42 PDFs, 34 unique content groups, 7 exact duplicate groups.\n- Performed high-resolution visual review of H1, H2, Inventory and Orders diagrams; recorded source-scoped findings and interpretation limits in `visual-diagram-review-notes.md`.\n- Reviewed the uploaded Enterprise Architecture Implementation v0.2 package and reconciled its stale source-count and Inventory current-state statements.\n- Added working E1 capability/process baseline, bounded-context proposal, canonical logical model, migration-gap strategy, and proposed ADR-005–007. These remain proposals, not approvals.\n- Re-audited current branch source files and added `second-pass-audit.md` with confirmed code/configuration/migration findings.\n- Confirmed a critical Inventory migration-chain incompatibility: migration 000001 already defines variant columns/constraints that migration 000002 attempts to add/drop as if the old schema were present.\n- Confirmed the Order seed migration contains shell/query text inside a numeric value tuple.\n- Updated the repository schema relationship matrix to label Inventory's final schema as unverified until the migration chain is reconciled.\n- Corrected README service-status wording: Inventory has a minimal health runtime and schema migrations; Order has schema migrations but no Go runtime/business API.
+- Audited the supplied source archive: 42 PDFs, 34 unique SHA-256 content groups and 7 exact duplicate groups (8 duplicate copies beyond the first).
+- Identified seven distinct-content variant families requiring semantic visual comparison: H1, H2, Inventory, Orders, Billing, Payment and Shipment.
+- Completed first-pass visual review checkpoints for H1, H2, Inventory, Orders, Shipment, Billing and Payment. These are not exhaustive attribute/key/connector transcriptions.
+- Added selected H1/H2 entity and attribute extraction and retained source-specific terminology.
+- Added supplementary source concept catalogue covering organization, relationship, contact, position, registration, regional, facility, product, category, customer, quotation, requirement, pricing, agreement, inventory, shipment, fixed asset, work effort, approval, communication event and document.
+- Added text-level variant diagnostics. Text similarity is not treated as semantic equivalence.
+- Reviewed the Enterprise Architecture Implementation v0.2 package and reconciled stale archive-count and Inventory baseline statements.
+- Added E1 process baseline, E2 bounded-context proposal, E3 logical model proposal, E4–E6 design gates and proposed ADR-005–007. These remain proposals, not approvals.
+- Added repository static audit and implementation gap analysis.
+- Reconciled Catalog and Inventory configuration, module path, health endpoint and error-handling issues in PR #3.
+- Repaired the Order seed SQL issue and reconciled Inventory migration 000002 as a documented no-op for the current clean-install schema baseline.
+- Added Makefile quality targets and GitHub Actions CI. PR #3 CI passed Catalog and Inventory formatting/tests/race/vet and PostgreSQL 18 clean-install migration/seed smoke tests.
+- Added H1/H2 visual evidence checkpoint and StockFlow-aligned source naming in PR #5.
+- Consolidated duplicate source-family tables in PR #6.
+- Fixed root README enterprise section Markdown formatting in PR #7.
+- **New in this checkpoint:** visually reviewed and transcribed first-pass source evidence from Organization, Relationship, Contact, Position, Registration and Regional diagrams in `enterprise-foundation-visual-review.md`.
 
 ## E0 deliverables
 
 | Work item | Status |
 |---|---|
-| E0-A — Inventory, hashes and duplicate groups | Complete at byte-level |
-| E0-B — Entity/attribute catalogue | Partial; requires full visual verification and exhaustive attribute capture |
+| E0-A — Inventory, hashes and duplicate groups | Complete at byte-hash level; visual variant comparison open |
+| E0-B — Entity/attribute catalogue | Partial; selected families transcribed, full coverage open |
 | E0-C — PK/FK, relationship and cardinality matrix | Not complete |
 | E0-D — Canonical cross-model consolidation | Draft |
-| E0-E — ADOPT / ADAPT / DEFER / REJECT matrix | Not complete |
-| E0-F — Repository-to-source traceability | Initial audit only; second-pass implementation audit added |
-| E0-G — Enterprise Architecture Baseline | Working proposal exists; approval remains pending E0 evidence and E1–E6 gates |
+| E0-E — ADOPT / ADAPT / DEFER / REJECT matrix | Preliminary; requires complete source evidence and business validation |
+| E0-F — Repository-to-source traceability | Initial static audit; full source-to-runtime mapping open |
+| E0-G — Enterprise Architecture Baseline | Working proposal; not approved |
 
 ## Documents
 
 - [Source inventory](source-model-inventory.md)
+- [Source register](source-register.md)
 - [Initial H1/H2 extract](h1-h2-initial-catalogue.md)
+- [H1/H2 visual evidence checkpoint](h1-h2-visual-evidence-checkpoint.md)
+- [Enterprise foundation visual review](enterprise-foundation-visual-review.md)
 - [Supplementary model catalogue](supplementary-model-catalogue.md)
 - [Variant comparison](variant-comparison.md)
+- [Visual diagram review notes](visual-diagram-review-notes.md)
 - [Repository traceability](repository-traceability.md)
-- [Enterprise capability baseline](enterprise-capability-baseline.md)\n- [Second-pass repository audit](second-pass-audit.md)\n- [v0.2 package reconciliation](v0.2-package-reconciliation.md)\n- [E0 Definition of Done](e0-definition-of-done.md)\n- [Source register](source-register.md)\n- [Visual diagram review notes](visual-diagram-review-notes.md)
+- [Repository implementation gap](repository-implementation-gap.md)
+- [Second-pass repository audit](second-pass-audit.md)
+- [v0.2 package reconciliation](v0.2-package-reconciliation.md)
+- [E0 Definition of Done](e0-definition-of-done.md)
+- [Enterprise capability baseline](enterprise-capability-baseline.md)
 
 ## Remaining evidence work
 
-- Inspect remaining distinct visual diagrams and all variant families (Facility, Contact, Customer, Product/Category/Rule, Shipment, Billing, Payment, Pricing, Agreement, Approval, Work Effort, Communication Event, Document, Fixed Asset, Position, Registration, Regional).\n- Complete entity/attribute/key/relationship extraction and record exact page references.
-- Capture all attributes and explicit key markers for every source entity.
-- Capture connector endpoints and cardinalities only where visually legible.
-- Resolve source-specific naming inconsistencies and preserve original labels.
-- Produce a complete source-to-canonical mapping and decision rationale.
-- Validate the inventory and source hashes against the original archive in the current work session.\n- Rebuild `docs/database-schema-audit.txt` from current migration files; the checked-in extract is stale for Inventory schema evolution.\n- Reconcile Inventory migration 000001/000002 before any clean-install run.\n- Inspect all remaining Inventory migration files and down migrations; GitHub search has not yet established their exact paths/content.\n- Confirm all migration filenames and down migrations directly from the repository tree.
+1. Inspect every remaining distinct source diagram and variant family: Facility, Product, Category, Rule, Customer, Quotation, Requirement, Pricing, Agreement, Approval, Work Effort, Communication Event, Document and Fixed Asset.
+2. Complete H1/H2/Inventory/Orders/Shipment/Billing/Payment variant delta tables using exact source pages and visual evidence.
+3. Capture all entity attributes and explicit key markers for every source entity.
+4. Capture connector endpoints and cardinalities only where visually legible.
+5. Complete source-to-canonical mapping and ADOPT/ADAPT/DEFER/REJECT rationale.
+6. Complete repository-to-source traceability against current `main`, not the historical pre-hardening audit snapshot.
+7. Inspect all current migrations and down migrations; do not infer persistent database state from clean-install CI.
+8. Resolve open E0 evidence questions before downstream architecture sign-off.
 
 ## Gate before coding
 
-No enterprise schema redesign or feature implementation should begin until E0 is complete and the relevant E1–E6 gate is approved. Isolated defect fixes must be separated from domain/schema redesign and must have tests.
+No enterprise schema redesign or domain feature implementation should begin until E0 is complete and the relevant E1–E6 gate is approved. Isolated defect fixes may proceed separately when they do not pre-empt domain/schema decisions and include tests.
 
+## Implementation and CI checkpoint
 
-## Implementation checkpoint
-
-- Fixed confirmed Catalog handler and pagination defects, with pagination helper tests.
-- Repaired malformed Order seed SQL tuple.
-- Reconciled Inventory migration 000002 against the already variant-based 000001 baseline as a no-op; persistent DBs must be inspected before rollout.
-- Aligned Catalog/Inventory ports and Inventory Go module path.
-- Added Makefile quality targets and GitHub Actions Go checks.
-- Runtime execution and CI verification remain pending; E0 visual source review is not complete.
+PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go formatting, race-enabled tests and vet, plus PostgreSQL 18 clean-install migrations and seed assertions for Catalog, Inventory and Order. This does not verify upgrade safety for persistent databases or imply that Inventory/Order business APIs are implemented.
