@@ -58,3 +58,22 @@ Inventory has a minimal Go health endpoint; business inventory APIs are not impl
 9. Keep Docker Compose as the local integration environment.
 
 No DDL in this document is executable or approved. Physical schema design belongs to E4 after business rules and cardinalities are validated.
+
+
+## Remediation checkpoint (2026-12-11)
+
+The continuation branch contains these targeted corrections:
+- Order seed 000003: restored the A5 Notebook numeric tuple (quantity 2, unit price 100000, subtotal 200000).
+- Inventory migration 000002: converted the conflicting duplicate variant transition to a documented no-op because migration 000001 already creates the variant-oriented schema in the current repository baseline.
+- This no-op is a clean-install sequence reconciliation only. It does not repair a database whose migration history/schema has diverged. Before applying on any persistent database, inspect the migration version table and actual DDL; use a forward-only environment-specific correction where required.
+- Catalog pagination: centralized total-page calculation using the page size.
+- Catalog update handler: returns immediately after writing an error response.
+- Catalog PostgreSQL default port: aligned to Compose/.env.example (5433).
+- Inventory health server: configurable port default 8082, avoiding Catalog's 8081 default.
+- Inventory Go module path: aligned with the repository import namespace.
+
+## Verification status
+
+- Unit test added for pagination page-count boundaries.
+- CI workflow added for gofmt, `go test -race`, and `go vet` in Catalog and Inventory.
+- The changes have not yet been executed in a local runtime or verified by a completed GitHub Actions run at the time of this update.
