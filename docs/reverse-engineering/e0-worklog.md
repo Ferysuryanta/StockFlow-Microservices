@@ -3,7 +3,7 @@
 ## Current checkpoint
 
 **Working branch:** `feature/enterprise-reverse-engineering`  
-**Pull request:** #1 (closed pending reopening after complete work package)  
+**Pull request:** #1 is closed and cannot be reopened; a new PR will be created after the work package is ready  
 **Code/migration changes:** None  
 **E0 status:** In progress
 
@@ -14,7 +14,7 @@
 - Extracted H1 and H2 initial entity/attribute samples.
 - Added a first-pass catalogue of supplementary source diagrams covering party, organization, product, category, customer, sales, order, pricing, agreement, inventory, shipment, billing, payment, fixed asset, work effort, communication event, document, approval, facility, position, registration, relationship and regional concepts.
 - Added a text-level variant comparison. Similarity metrics are explicitly treated as extraction diagnostics, not semantic equivalence.
-- Reconfirmed that text extraction does not preserve all diagram connector semantics.
+- Reconfirmed that text extraction does not preserve all diagram connector semantics.\n- Re-audited current branch source files and added `second-pass-audit.md` with confirmed code/configuration/migration findings.\n- Corrected README service-status wording: Inventory has a minimal health runtime and schema migrations; Order has schema migrations but no Go runtime/business API.
 
 ## E0 deliverables
 
@@ -25,7 +25,7 @@
 | E0-C — PK/FK, relationship and cardinality matrix | Not complete |
 | E0-D — Canonical cross-model consolidation | Draft |
 | E0-E — ADOPT / ADAPT / DEFER / REJECT matrix | Not complete |
-| E0-F — Repository-to-source traceability | Initial audit only |
+| E0-F — Repository-to-source traceability | Initial audit only; second-pass implementation audit added |
 | E0-G — Enterprise Architecture Baseline | Pending E0-B through E0-F |
 
 ## Documents
@@ -35,7 +35,7 @@
 - [Supplementary model catalogue](supplementary-model-catalogue.md)
 - [Variant comparison](variant-comparison.md)
 - [Repository traceability](repository-traceability.md)
-- [Enterprise capability baseline](enterprise-capability-baseline.md)
+- [Enterprise capability baseline](enterprise-capability-baseline.md)\n- [Second-pass repository audit](second-pass-audit.md)
 
 ## Remaining evidence work
 
@@ -44,7 +44,7 @@
 - Capture connector endpoints and cardinalities only where visually legible.
 - Resolve source-specific naming inconsistencies and preserve original labels.
 - Produce a complete source-to-canonical mapping and decision rationale.
-- Validate the inventory and source hashes against the original archive in the current work session.
+- Validate the inventory and source hashes against the original archive in the current work session.\n- Rebuild `docs/database-schema-audit.txt` from current migration files; the checked-in extract is stale for Inventory schema evolution.\n- Confirm all migration filenames and down migrations directly from the repository tree.
 
 ## Gate before coding
 
