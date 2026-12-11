@@ -65,3 +65,20 @@ The repository's `docs/database-schema-audit.txt` is not an authoritative curren
 ## 7. Verification status update
 
 The static review now confirms two independent critical migration defects: the Inventory migration chain is internally inconsistent, and the Order seed migration contains non-SQL shell/query text in a values list. Neither has been executed against PostgreSQL in this pass.
+
+
+## Remediation status (continuation branch)
+
+- [x] Catalog UpdateProduct handler now returns after writing an error response.
+- [x] Advanced pagination total-pages calculation now uses the page size; helper tests added for boundary cases.
+- [x] Catalog database port fallback aligned with Compose default.
+- [x] Inventory health server uses configurable port (default 8082).
+- [x] Inventory Go module path aligned to repository namespace.
+- [x] Order seed migration malformed tuple repaired.
+- [x] Inventory 000002 migration reconciled as no-op against current 000001 baseline; existing databases require migration-state inspection.
+- [x] Makefile quality targets and GitHub Actions Go CI added.
+- [ ] Run CI and resolve any failures.
+- [ ] Validate clean database migrations and seeds against PostgreSQL 18.
+- [ ] Run Catalog API integration and regression tests.
+- [ ] Validate inventory schema/ledger invariants and reservation concurrency.
+- [ ] Implement Order runtime/API only after domain contracts and business lifecycle are approved.
