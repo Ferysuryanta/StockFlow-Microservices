@@ -26,14 +26,16 @@
 - Fixed root README enterprise section Markdown formatting in PR #7.
 - **New in this checkpoint:** visually reviewed and transcribed first-pass source evidence from Organization, Relationship, Contact, Position, Registration and Regional diagrams in `enterprise-foundation-visual-review.md`.
 - **Additional review:** visually reviewed Product, Category, Rule, Facility, Customer and Quotation diagrams; recorded source concepts, adaptation boundaries and open questions in `product-facility-commercial-visual-review.md`.
+- **Additional review:** visually reviewed Pricing, Agreement, Approval, Requirement, Work Effort, Communication Event, Document and Fixed Asset diagrams in `commercial-operations-visual-review.md`.
+- **Variant comparison:** rendered and compared all seven distinct-content families (H1, H2, Inventory, Orders, Billing, Payment, Shipment); documented material Billing/Payment differences and open deltas in `variant-semantic-delta-review.md`.
 
 ## E0 deliverables
 
 | Work item | Status |
 |---|---|
-| E0-A — Inventory, hashes and duplicate groups | Complete at byte-hash level; visual variant comparison open |
-| E0-B — Entity/attribute catalogue | Partial; selected families transcribed, full coverage open |
-| E0-C — PK/FK, relationship and cardinality matrix | Not complete |
+| E0-A — Inventory, hashes and duplicate groups | Complete at byte-hash level; first-pass visual comparison of all seven variant families recorded, semantic closure open |
+| E0-B — Entity/attribute catalogue | Partial; first-pass extraction covers most source families, exhaustive transcription and validation open |
+| E0-C — PK/FK, relationship and cardinality matrix | Not complete; explicit FK labels transcribed selectively, PK/cardinality matrix open |
 | E0-D — Canonical cross-model consolidation | Draft |
 | E0-E — ADOPT / ADAPT / DEFER / REJECT matrix | Preliminary; requires complete source evidence and business validation |
 | E0-F — Repository-to-source traceability | Initial static audit; full source-to-runtime mapping open |
@@ -47,6 +49,8 @@
 - [H1/H2 visual evidence checkpoint](h1-h2-visual-evidence-checkpoint.md)
 - [Enterprise foundation visual review](enterprise-foundation-visual-review.md)
 - [Product, Facility, Commercial Rules and Customer Quotation visual review](product-facility-commercial-visual-review.md)
+- [Commercial and Operations visual review](commercial-operations-visual-review.md)
+- [Variant semantic delta review](variant-semantic-delta-review.md)
 - [Supplementary model catalogue](supplementary-model-catalogue.md)
 - [Variant comparison](variant-comparison.md)
 - [Visual diagram review notes](visual-diagram-review-notes.md)
