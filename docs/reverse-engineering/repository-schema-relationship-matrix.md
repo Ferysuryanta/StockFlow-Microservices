@@ -1,6 +1,6 @@
 # Repository Schema Relationship Matrix
 
-**Status:** Static inspection of the current migration files; no migration was executed in this review.  
+**Status:** Static inspection only; no migration was executed. The Inventory migration sequence is internally inconsistent, so its final effective schema cannot be stated as verified.  
 **Purpose:** Separate physical repository constraints from logical relationships suggested by the source PDFs.
 
 ## 1. Catalog database
@@ -24,7 +24,7 @@ Other uniqueness constraints:
 
 ## 2. Inventory database
 
-Source: `services/inventory-service/migrations/000001_create_inventory_schema.up.sql` and seed migration 000005.
+Sources: `services/inventory-service/migrations/000001_create_inventory_schema.up.sql`, `000002_refine_inventory_schema.up.sql`, and seed migration 000005. **Important:** 000001 and 000002 conflict; this section records declarations, not a successfully applied final schema.
 
 | Parent | Child | Key relationship | Enforcement |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Order fields preserve SKU and product_name snapshots. Monetary values use NUMERI
 
 The absence of physical foreign keys between Catalog, Inventory and Order is consistent with database-per-service ownership. Referential validity must be enforced through service contracts, event-driven projections, or explicit reconciliation—not by adding cross-database SQL constraints.
 
-## 5. Relationship questions that remain open
+### Inventory migration-chain defect\n\nThe current 000001 creates the variant-oriented inventory schema, while 000002_refine_inventory_schema.up.sql appears written against an older product-only schema. It attempts to add an already-existing column and drop legacy constraints/columns that 000001 does not declare. Therefore the migration sequence is not clean-install safe as currently checked in. See [second-pass audit](second-pass-audit.md).\n\n## 5. Relationship questions that remain open
 
 - Should an inventory balance be keyed by warehouse + location/bin + product variant + lot/serial + owner + stock condition?
 - Should reservation be one active lifecycle per order, or can an order have multiple reservation attempts/allocations over time?

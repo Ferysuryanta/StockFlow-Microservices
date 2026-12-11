@@ -1,4 +1,4 @@
-module stockflow/services/inventory-service
+module github.com/Ferysuryanta/StockFlow-Microservices/services/inventory-service
 
 go 1.27.3
 

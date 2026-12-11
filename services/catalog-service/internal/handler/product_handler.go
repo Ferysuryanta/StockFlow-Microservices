@@ -195,6 +195,7 @@ func (h *ProductHandler) UpdateProduct(
 
 	if err != nil {
 		writeProductError(w, err)
+		return
 	}
 
 	// 5. Map domain Product into response DTO

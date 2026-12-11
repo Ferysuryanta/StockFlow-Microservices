@@ -4,7 +4,7 @@ StockFlow is a local-first business management platform designed to help small a
 
 The project is also an architecture and engineering learning initiative focused on building production-minded backend systems with Go, Python, PostgreSQL, Kafka, and containerized infrastructure.
 
-> **Project status:** Active development. The Catalog Service is the first implemented service. Inventory, Order, User, event-driven workflows, gateway integration, and production deployment remain planned or in progress unless explicitly marked otherwise below.
+> **Project status:** Active development. The Catalog Service is the only service with a documented business API implementation. Inventory and Order already contain database migrations; Inventory also has a minimal health-check runtime. Their business APIs and workflows remain unimplemented. User, event-driven workflows, gateway integration, and production deployment remain planned or in progress unless explicitly marked otherwise below.
 
 ---
 
@@ -22,7 +22,7 @@ The project is also an architecture and engineering learning initiative focused 
 - [Key Architecture Decisions](#key-architecture-decisions)
 - [Local Development Environment](#local-development-environment)
 - [Development Roadmap](#development-roadmap)
-- [Documentation](#documentation)
+- [Documentation](#documentation)\n- [Enterprise Architecture Work](#enterprise-architecture-work)
 - [Engineering Principles](#engineering-principles)
 - [Current Limitations and Next Steps](#current-limitations-and-next-steps)
 
@@ -53,10 +53,10 @@ The initial business scope is organized around these capabilities:
 | Capability | Purpose | Status |
 |---|---|---|
 | Product Catalog | Maintain categories, products, and variants | Implemented foundation |
-| Inventory Management | Track stock balances and movements | Planned |
-| Stock Reservation | Reserve stock for order fulfillment | Planned |
+| Inventory Management | Track stock balances and movements | Database schema foundation present; business API pending |
+| Stock Reservation | Reserve stock for order fulfillment | Database schema foundation present; business workflow/API pending |
 | Procurement | Record supplier purchasing and goods received | Planned; may initially be a module |
-| Sales & Orders | Manage customer orders and lifecycle | Planned |
+| Sales & Orders | Manage customer orders and lifecycle | Database schema foundation present; business API pending |
 | Payment Processing | Support asynchronous payment workflow | Architecture decision recorded; implementation pending |
 | Cost and Profit | Track product cost and gross profit | Planned |
 | Dashboard and Reporting | Provide operational visibility | Planned |
@@ -182,7 +182,7 @@ The service uses PostgreSQL database `catalog_db`.
 
 ### 2. Inventory Service — Go
 
-**Status: Planned / not yet documented as implemented.**
+**Status: Runtime foundation present (health endpoint) and database migrations present; inventory business APIs are not implemented.**
 
 Intended responsibilities:
 
@@ -195,7 +195,7 @@ Intended responsibilities:
 
 ### 3. Order Service — Go
 
-**Status: Planned / not yet documented as implemented.**
+**Status: Database migrations present; no Order Service Go application/runtime or business API is currently implemented.**
 
 Intended responsibilities:
 
@@ -391,7 +391,7 @@ erDiagram
 
 The Catalog schema uses UUID identifiers, foreign keys, unique constraints, CHECK constraints, and indexes. The detailed verified schema is documented in `docs/database/catalog-database.md`.
 
-Inventory and Order database schemas are not represented as implemented until their migrations and tables are verified.
+Inventory and Order have migration-defined schema foundations, but their runtime tables and migration histories must still be verified in a clean local database. This is not equivalent to completed service implementations.
 
 ---
 
@@ -545,7 +545,7 @@ Some documentation files may still be under construction. Check the repository t
 
 ---
 
-## Engineering Principles
+## Enterprise Architecture Work\n\nThe enterprise redesign is tracked separately from implemented runtime capability. Current working documents:\n\n- `docs/reverse-engineering/README.md` — evidence index and reverse-engineering status.\n- `docs/reverse-engineering/second-pass-audit.md` — current static code/configuration/migration findings.\n- `docs/reverse-engineering/v0.2-package-reconciliation.md` — reconciliation of the uploaded enterprise design package.\n- `docs/business-analysis/enterprise-capability-and-process-baseline.md` — E1 capability and process baseline.\n- `docs/architecture/bounded-context-map.md` — proposed ownership boundaries.\n- `docs/database/canonical-logical-data-model.md` — proposed logical domain catalogue.\n- `docs/database/current-state-gap-and-migration.md` — repository gaps and safe migration approach.\n- `docs/architecture/adr/ADR-005-enterprise-party-and-facility.md` through `ADR-007-domain-ownership-and-integration.md` — proposed decisions, not yet approved.\n\nThese documents are working proposals. They do not imply that the corresponding services, schemas, APIs, event contracts or workflows are implemented. See `docs/reverse-engineering/e0-definition-of-done.md` for evidence gates.\n\n## Engineering Principles
 
 - Prefer clear domain boundaries over premature service splitting.
 - Keep each service responsible for its own data.
@@ -577,3 +577,8 @@ The current verified implementation focus is the Catalog Service. The following 
 - Kubernetes deployment and CI/CD workflows.
 
 Contributions and future implementation should keep this README and the detailed documents under `docs/` aligned with the actual codebase.
+
+
+## Local quality checks
+
+Run `make check` from the repository root to check Go formatting, tests (race detector), and static analysis for Catalog and Inventory. `make fmt` formats Go source files. The current Order service is migration-only and is not yet included in Go checks.

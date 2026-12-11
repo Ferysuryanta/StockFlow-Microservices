@@ -162,11 +162,7 @@ func (s *ProductService) GetAllProducts(ctx context.Context, filter domain.Produ
 	}
 
 	// 5. Calculate total pages
-	var totalPages int64
-
-	if totalData > 0 {
-		totalPages = (totalData + int64(limit) - 1) / int64(limit)
-	}
+	totalPages := calculateTotalPages(totalData, limit)
 
 	// 6. Build service result
 	result := &ProductListResult{
@@ -294,11 +290,7 @@ func (s *ProductService) AdvancedSearchProducts(ctx context.Context, request dto
 	}
 
 	// 4. Calculate total pages
-	totalPages := int64(0)
-
-	if totalData > 0 {
-		totalPages = (totalData + int64(request.Page) - 1) / int64(filter.Limit)
-	}
+	totalPages := calculateTotalPages(totalData, filter.Limit)
 
 	// 5. Return result
 	return &ProductListResult{
@@ -418,4 +410,14 @@ func isValidUUID(value string) bool {
 	}
 
 	return matched
+}
+
+// calculateTotalPages returns the number of pages required for totalData rows.
+// A non-positive total or limit produces zero pages; callers validate limit
+// before invoking this helper.
+func calculateTotalPages(totalData int64, limit int) int64 {
+	if totalData <= 0 || limit <= 0 {
+		return 0
+	}
+	return (totalData + int64(limit) - 1) / int64(limit)
 }

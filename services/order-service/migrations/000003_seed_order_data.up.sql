@@ -155,17 +155,7 @@ VALUES
     '30000000-0000-4000-8000-000000000015',
     'NOTEBOOK-PLAIN',
     'A5 Notebook',
-    docker exec -it stockflow-postgres \
-  psql -U inventory_user -d inventory_db \
-  -c "
-SELECT
-    warehouse_id,
-    product_variant_id,
-    COUNT(*) AS total
-FROM inventories
-GROUP BY warehouse_id, product_variant_id
-HAVING COUNT(*) > 1;
-"2, 100000, 200000
+    2, 100000, 200000
 ),
 
 -- Order 5: Pen + Yoga Mat
