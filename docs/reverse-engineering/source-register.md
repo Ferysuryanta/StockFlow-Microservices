@@ -8,20 +8,24 @@
 - Exact duplicate groups: 7 (8 duplicate copies beyond the first)
 - Distinct-content variant families must remain separate until semantic delta analysis is complete.
 
-## Source families
+## Source-family naming and project mapping
 
-| Family | Source models | Primary concepts | Evidence status |
+Original source identifiers (H1, H2, etc.) are retained permanently as source IDs. Project-aligned names are descriptive aliases only; they do not replace the original source labels or filenames.
+
+| Source ID | StockFlow-aligned working name | Main source scope | Candidate StockFlow contexts |
 |---|---|---|---|
-| H1 | H1 variants | Party, prospect, sales, vehicle sales, requirement, communication | Initial concept inventory; visual key/relationship and variant delta review open |
-| H2 | H2 variants | Work/service requirement, booking, work order, mechanic, vehicle | Initial concept inventory; visual key/relationship and variant delta review open |
-| Enterprise foundation | organization, relationship, contact, position, registration, reqional | Party, organization, roles, contacts, positions, geography | Initial inventory; attribute and relationship validation open |
-| Facility | facility variants | Facility, facility type, container, party-facility purpose | Initial inventory; variant validation open |
-| Product master | product, category, rule | Product, type, category, feature, UOM, association | Initial inventory; full attribute validation open |
-| Customer & sales | customer, quotation, requirement, orders variants | Customer, quotation, requirement, order | Initial inventory; version reconciliation open |
-| Inventory & logistics | inventory variants, shipment variants, fixed asset | Inventory item/movement, shipment, receipt, package, asset | Initial inventory; variant reconciliation open |
-| Commercial | pricing, agreement | Price components, party/product pricing, agreement | Initial inventory; attribute validation open |
-| Finance | billing variants, payment variants | Billing, payment, allocation, receipt/disbursement | Initial inventory; variant reconciliation open |
-| Operations | approval, work-effort, communication event, document | Approval, work, communication, document | Initial inventory; relationship validation open |
+| H1 | Enterprise Party & Commercial Engagement Model | Party/person/organization, prospect, sales engagement, requirements, product/vehicle sales references, communication and reminders | Party Management, Sales, Customer Engagement, Product Master references |
+| H2 | Operational Work & Resource Scheduling Model | Requirements, work/service requirements, booking/slots/capacity, work orders, roles/statuses, mechanic/vehicle references, reminders | Work Management, Warehouse Operations, task/resource scheduling |
+| Enterprise foundation | Enterprise Organization & Relationship Model | Organization, relationship, contact, position, registration, geography | Party Management, Organization & Facility |
+| Facility | Facility & Storage Structure Model | Facility, facility type, container, party-facility purpose | Organization & Facility, Warehouse Operations |
+| Product master | Product & Item Master Model | Product, type, category, feature, UOM, association | Product Master / Catalog |
+| Customer & sales | Customer & Sales Lifecycle Model | Customer, quotation, requirement, order | Party Management, Sales, Order Management |
+| Inventory & logistics | Inventory & Logistics Execution Model | Inventory item/movement, shipment, receipt, package, asset | Inventory, Warehouse Operations, Fulfillment & Logistics |
+| Commercial | Pricing & Commercial Agreement Model | Price components, party/product pricing, agreement | Pricing, Procurement, Sales |
+| Finance | Billing & Payment Model | Billing, payment, allocation, receipt/disbursement | Billing, Payment |
+| Operations | Operational Governance & Collaboration Model | Approval, work effort, communication event, document | Workflow & Approval, Document & Communication |
+
+The project-aligned names are working labels for navigation and discussion. They do not assert that a source model maps one-to-one to a StockFlow bounded context. Context ownership and adoption decisions remain subject to E1/E2 validation.
 
 ## Variant handling
 
