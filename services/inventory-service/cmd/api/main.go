@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -24,12 +25,17 @@ func main() {
 		}
 	})
 
+	port := os.Getenv("INVENTORY_SERVER_PORT")
+	if port == "" {
+		port = "8082"
+	}
+
 	server := &http.Server{
-		Addr:    ":8081",
+		Addr:    ":" + port,
 		Handler: router,
 	}
 
-	log.Println("Inventory Service running on :8081")
+	log.Printf("Inventory Service running on :%s", port)
 
 	if err := server.ListenAndServe(); err != nil &&
 		err != http.ErrServerClosed {
