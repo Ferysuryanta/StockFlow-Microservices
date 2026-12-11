@@ -22,7 +22,7 @@ The project is also an architecture and engineering learning initiative focused 
 - [Key Architecture Decisions](#key-architecture-decisions)
 - [Local Development Environment](#local-development-environment)
 - [Development Roadmap](#development-roadmap)
-- [Documentation](#documentation)
+- [Documentation](#documentation)\n- [Enterprise Architecture Work](#enterprise-architecture-work)
 - [Engineering Principles](#engineering-principles)
 - [Current Limitations and Next Steps](#current-limitations-and-next-steps)
 
@@ -545,7 +545,7 @@ Some documentation files may still be under construction. Check the repository t
 
 ---
 
-## Engineering Principles
+## Enterprise Architecture Work\n\nThe enterprise redesign is tracked separately from implemented runtime capability. Current working documents:\n\n- `docs/reverse-engineering/README.md` — evidence index and reverse-engineering status.\n- `docs/reverse-engineering/second-pass-audit.md` — current static code/configuration/migration findings.\n- `docs/reverse-engineering/v0.2-package-reconciliation.md` — reconciliation of the uploaded enterprise design package.\n- `docs/business-analysis/enterprise-capability-and-process-baseline.md` — E1 capability and process baseline.\n- `docs/architecture/bounded-context-map.md` — proposed ownership boundaries.\n- `docs/database/canonical-logical-data-model.md` — proposed logical domain catalogue.\n- `docs/database/current-state-gap-and-migration.md` — repository gaps and safe migration approach.\n- `docs/architecture/adr/ADR-005-enterprise-party-and-facility.md` through `ADR-007-domain-ownership-and-integration.md` — proposed decisions, not yet approved.\n\nThese documents are working proposals. They do not imply that the corresponding services, schemas, APIs, event contracts or workflows are implemented. See `docs/reverse-engineering/e0-definition-of-done.md` for evidence gates.\n\n## Engineering Principles
 
 - Prefer clear domain boundaries over premature service splitting.
 - Keep each service responsible for its own data.
