@@ -56,3 +56,17 @@ The target is an **Enterprise Inventory Management Platform** with enterprise-wi
 ## Change control
 
 This phase is documentation and analysis first. No production service code, database migrations, or destructive schema changes should be made until the Enterprise Architecture Baseline and migration strategy are reviewed.
+
+
+## Enterprise continuation documents
+
+- [E0 Definition of Done](e0-definition-of-done.md)
+- [Source register](source-register.md)
+- [Visual diagram review notes](visual-diagram-review-notes.md)
+- [Second-pass repository audit](second-pass-audit.md)
+- [v0.2 package reconciliation](v0.2-package-reconciliation.md)
+- [E1 capability and process baseline](../business-analysis/enterprise-capability-and-process-baseline.md)
+- [Bounded context map](../architecture/bounded-context-map.md)
+- [Canonical logical data model](../database/canonical-logical-data-model.md)
+- [Current-state gap and migration strategy](../database/current-state-gap-and-migration.md)
+- [Proposed ADR-005 to ADR-007](../architecture/adr/ADR-005-enterprise-party-and-facility.md)
