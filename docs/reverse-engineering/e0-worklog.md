@@ -93,3 +93,15 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
 - E0 remains incomplete: exhaustive source attribute/key/relationship evidence and full traceability are still open.
 - No domain runtime, schema redesign, Kafka integration, security feature or production readiness is claimed by this documentation checkpoint.
 - Next: continue E0 evidence and repository-to-source traceability, then implement the next approved vertical slice with tests and migration verification. Keep all changes on this branch for the single final PR.
+
+
+## Single-PR continuation — repository traceability revalidation — 2026-12-12
+
+- Revalidated the historical repository audit against the current baseline and active branch.
+- Added `docs/quality/repository-traceability-revalidation.md` to distinguish current implementation evidence from stale audit observations.
+- Recorded current bounded-context status: Catalog implemented foundation; Inventory partial runtime/schema; Order schema-only; Party, Procurement, Fulfillment, Pricing/Billing/Payment and IAM/integration capabilities remain proposed or unimplemented as stated.
+- Reconciled historical findings: CI and automated tests now exist; Catalog UpdateProduct error return and advanced-search total-page calculation are corrected in the current baseline; Inventory 000002 is a documented no-op; Order seed is applied successfully by clean-install CI.
+- CI run `48835552142` on branch commit `cb4c60eb2f47755b65b039ad0f1ca0533b3b92bb` completed successfully across Catalog Go checks, Inventory Go checks, and PostgreSQL 18 migration smoke.
+- Added the revalidation document to the root README.
+- Evidence boundary: the complete original 42-PDF source archive is not mounted in the current execution environment. Two H1/H2 PDFs and the existing adoption traceability CSV are present locally, but they are insufficient to claim a new exhaustive E0 matrix. No source attributes, keys or cardinalities were invented in this checkpoint.
+- E0 remains open. Next meaningful work requires restoring/accessing the complete source archive or choosing an independently approved implementation slice with business invariants.
