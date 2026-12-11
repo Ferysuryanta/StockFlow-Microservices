@@ -65,3 +65,26 @@ This source distinguishes commercial order types and roles. The current StockFlo
 - Cardinality symbols must be recorded exactly from each endpoint, not inferred from entity semantics.
 - PDF text extraction remains useful for attribute indexing, but visual evidence governs connector interpretation.
 - Continue visual review across all distinct model families and variants before marking E0 complete.
+
+
+## Shipment model
+
+**Source:** `shipment.pdf`, page 1.
+
+Visually confirmed concepts include Facility, Postal Address, Shipment Type, Ship To, Shipment, Shipment Item, Shipment Package, Shipment Status, Shipment Receipt, Shipment Billing Item, Shipment Outgoing, Shipment Incoming, Product Shipment Incoming, Package Receipt and Product Package Receipt. Shipment has visible references to shipment type, facility, postal-address roles and ship-to/ship-from concepts. Shipment Item and Shipment Receipt expose product/package/order-item-related references. The diagram supports treating shipment execution, receipt confirmation and package handling as distinct concepts. Exact connector cardinalities still require endpoint-by-endpoint capture.
+
+## Billing model
+
+**Source:** `billing.pdf`, page 1.
+
+Visually confirmed concepts include Billing, Billing Item, Billing Item Type, Billing Status, Billing Role, Billing Account, Vendor, Customer, Sale Type, Billing Receipt and Billing Disbursement. Billing Item visibly references Billing and product/inventory/order-related concepts and contains quantity, base/unit price, discount, tax and total amount attributes. Billing Role associates a party and role type with Billing. Billing Receipt and Billing Disbursement appear as separate financial direction concepts. This supports keeping billing lifecycle distinct from payment execution.
+
+## Payment model
+
+**Source:** `payment.pdf`, page 1.
+
+Visually confirmed concepts include Payment, Payment Type, Payment Method, Payment Method Type, Payment Status, Payment Role, Payment Application, Billing Account, Billing and Bill To. Payment visibly references type, method, internal party and paid-to/paid-from parties, and carries payment number, date, amount and reference number. Payment Application visibly associates Payment, Billing Account and Billing with an applied amount. This supports modelling payment allocation separately from the payment transaction itself.
+
+## Current variant review status
+
+The source variants `billing(1).pdf`, `payment(1).pdf` and `shipment(1).pdf` are distinct-content files. Their visual and field-level semantic deltas are not yet fully captured; this checkpoint does not select one variant as canonical.
