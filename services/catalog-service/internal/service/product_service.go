@@ -297,7 +297,7 @@ func (s *ProductService) AdvancedSearchProducts(ctx context.Context, request dto
 	totalPages := int64(0)
 
 	if totalData > 0 {
-		totalPages = (totalData + int64(request.Page) - 1) / int64(filter.Limit)
+		totalPages = (totalData + int64(filter.Limit) - 1) / int64(filter.Limit)
 	}
 
 	// 5. Return result
