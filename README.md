@@ -22,7 +22,8 @@ The project is also an architecture and engineering learning initiative focused 
 - [Key Architecture Decisions](#key-architecture-decisions)
 - [Local Development Environment](#local-development-environment)
 - [Development Roadmap](#development-roadmap)
-- [Documentation](#documentation)\n- [Enterprise Architecture Work](#enterprise-architecture-work)
+- [Documentation](#documentation)
+- [Enterprise Architecture Work](#enterprise-architecture-work)
 - [Engineering Principles](#engineering-principles)
 - [Current Limitations and Next Steps](#current-limitations-and-next-steps)
 
@@ -545,7 +546,24 @@ Some documentation files may still be under construction. Check the repository t
 
 ---
 
-## Enterprise Architecture Work\n\nThe enterprise redesign is tracked separately from implemented runtime capability. Current working documents:\n\n- `docs/reverse-engineering/README.md` — evidence index and reverse-engineering status.\n- `docs/reverse-engineering/second-pass-audit.md` — current static code/configuration/migration findings.\n- `docs/reverse-engineering/v0.2-package-reconciliation.md` — reconciliation of the uploaded enterprise design package.\n- `docs/business-analysis/enterprise-capability-and-process-baseline.md` — E1 capability and process baseline.\n- `docs/architecture/bounded-context-map.md` — proposed ownership boundaries.\n- `docs/database/canonical-logical-data-model.md` — proposed logical domain catalogue.\n- `docs/database/current-state-gap-and-migration.md` — repository gaps and safe migration approach.\n- `docs/architecture/adr/ADR-005-enterprise-party-and-facility.md` through `ADR-007-domain-ownership-and-integration.md` — proposed decisions, not yet approved.\n\nThese documents are working proposals. They do not imply that the corresponding services, schemas, APIs, event contracts or workflows are implemented. See `docs/reverse-engineering/e0-definition-of-done.md` for evidence gates.\n\n## Engineering Principles
+## Enterprise Architecture Work
+
+The enterprise redesign is tracked separately from implemented runtime capability. Current working documents:
+
+- `docs/reverse-engineering/README.md` — evidence index and reverse-engineering status.
+- `docs/reverse-engineering/source-register.md` — consolidated source-family register and evidence status.
+- `docs/reverse-engineering/h1-h2-visual-evidence-checkpoint.md` — partial H1/H2 visual extraction and open verification items.
+- `docs/reverse-engineering/second-pass-audit.md` — current static code/configuration/migration findings.
+- `docs/reverse-engineering/v0.2-package-reconciliation.md` — reconciliation of the uploaded enterprise design package.
+- `docs/business-analysis/enterprise-capability-and-process-baseline.md` — E1 capability and process baseline.
+- `docs/architecture/bounded-context-map.md` — proposed ownership boundaries.
+- `docs/database/canonical-logical-data-model.md` — proposed logical domain catalogue.
+- `docs/database/current-state-gap-and-migration.md` — repository gaps and safe migration approach.
+- `docs/architecture/adr/ADR-005-enterprise-party-and-facility.md` through `ADR-007-domain-ownership-and-integration.md` — proposed decisions, not yet approved.
+
+These documents are working proposals. They do not imply that the corresponding services, schemas, APIs, event contracts or workflows are implemented. See `docs/reverse-engineering/e0-definition-of-done.md` for evidence gates.
+
+## Engineering Principles
 
 - Prefer clear domain boundaries over premature service splitting.
 - Keep each service responsible for its own data.
