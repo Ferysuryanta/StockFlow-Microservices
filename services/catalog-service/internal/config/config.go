@@ -17,7 +17,7 @@ func Load() (*Config, error) {
 	_ = godotenv.Load("../../.env")
 
 	host := getEnv("CATALOG_DB_HOST", "localhost")
-	port := getEnv("POSTGRES_HOST_PORT", "55432")
+	port := getEnv("POSTGRES_HOST_PORT", "5433")
 	user := os.Getenv("CATALOG_DB_USER")
 	password := os.Getenv("CATALOG_DB_PASSWORD")
 	database := getEnv("CATALOG_DB", "catalog_db")
