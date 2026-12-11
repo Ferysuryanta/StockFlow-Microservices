@@ -25,6 +25,7 @@
 - Consolidated duplicate source-family tables in PR #6.
 - Fixed root README enterprise section Markdown formatting in PR #7.
 - **New in this checkpoint:** visually reviewed and transcribed first-pass source evidence from Organization, Relationship, Contact, Position, Registration and Regional diagrams in `enterprise-foundation-visual-review.md`.
+- **Additional review:** visually reviewed Product, Category, Rule, Facility, Customer and Quotation diagrams; recorded source concepts, adaptation boundaries and open questions in `product-facility-commercial-visual-review.md`.
 
 ## E0 deliverables
 
@@ -45,6 +46,7 @@
 - [Initial H1/H2 extract](h1-h2-initial-catalogue.md)
 - [H1/H2 visual evidence checkpoint](h1-h2-visual-evidence-checkpoint.md)
 - [Enterprise foundation visual review](enterprise-foundation-visual-review.md)
+- [Product, Facility, Commercial Rules and Customer Quotation visual review](product-facility-commercial-visual-review.md)
 - [Supplementary model catalogue](supplementary-model-catalogue.md)
 - [Variant comparison](variant-comparison.md)
 - [Visual diagram review notes](visual-diagram-review-notes.md)
