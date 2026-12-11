@@ -25,13 +25,13 @@ The target is an **Enterprise Inventory Management Platform** with enterprise-wi
 
 | ID | Deliverable | Status |
 |---|---|---|
-| E0-A | Source document inventory and version/duplicate analysis | Initial manifest recorded |
-| E0-B | Entity and attribute catalogue per source | In progress |
+| E0-A | Source document inventory and version/duplicate analysis | Complete at byte-hash level; visual variant comparison open |
+| E0-B | Entity and attribute catalogue per source | Partial; visual verification required |
 | E0-C | PK/FK, relationship and cardinality matrix | Not complete |
-| E0-D | Cross-model entity consolidation | Draft only |
-| E0-E | ADOPT / ADAPT / DEFER / REJECT traceability | Draft only |
+| E0-D | Cross-model entity consolidation | Draft |
+| E0-E | ADOPT / ADAPT / DEFER / REJECT traceability | Preliminary decisions only |
 | E0-F | Repository-to-model traceability and gap analysis | Initial audit recorded |
-| E0-G | Enterprise Architecture Baseline | Pending E0-A through E0-F |
+| E0-G | Enterprise Architecture Baseline | Draft; pending E0-B through E0-F |
 
 ## Evidence labels
 
@@ -43,8 +43,15 @@ The target is an **Enterprise Inventory Management Platform** with enterprise-wi
 ## Documents
 
 - [Source model inventory](source-model-inventory.md)
+- [Initial H1/H2 catalogue](h1-h2-initial-catalogue.md)
+- [Supplementary model catalogue](supplementary-model-catalogue.md)
+- [Variant comparison](variant-comparison.md)
+- [Canonical domain map](canonical-domain-map.md)
+- [Adoption decision matrix](adoption-decision-matrix.md)
 - [Repository traceability](repository-traceability.md)
+- [Repository implementation gap](repository-implementation-gap.md)
 - [Enterprise capability baseline](enterprise-capability-baseline.md)
+- [E0 worklog](e0-worklog.md)
 
 ## Change control
 
