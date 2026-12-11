@@ -1,9 +1,19 @@
-# E0 Visual Evidence Checkpoint — H1 and H2
+# E0 Visual Evidence Checkpoint — Enterprise Party & Commercial Engagement / Operational Work & Resource Scheduling
 
 **Date:** 2026-12-11  
 **Status:** Partial source extraction; not an E0 sign-off  
-**Branch:** `docs/e0-h1-h2-visual-evidence`  
-**Source rule:** This note records only labels legible in the inspected source renderings. It does not infer SQL types, nullability, unique constraints, cardinality, or runtime behavior.
+**Branch:** `docs/e0-h1-h2-visual-evidence`
+
+## Naming convention
+
+The original source identifiers **H1** and **H2** are retained as immutable source-family IDs for traceability to the supplied PDFs. The following StockFlow-aligned working names are added for project discussion and documentation:
+
+| Source ID | StockFlow-aligned working name | Source scope represented | StockFlow relevance |
+|---|---|---|---|
+| H1 | **Enterprise Party & Commercial Engagement Model** | Party/person/organization, prospect, sales engagement, requirements, product/vehicle sales references, communication and reminders | Party Management, Sales, Customer Relationship, Product references, and commercial engagement |
+| H2 | **Operational Work & Resource Scheduling Model** | Requirements, work/service requirements, bookings, slots/capacity, work orders, roles/statuses, mechanic/vehicle references, reminders | Work Management, Warehouse Operations, task/resource scheduling, operational communication |
+
+These are **working names, not claims that the automotive source models are already generic StockFlow designs**. Source entity names and terminology remain preserved in the evidence catalogue. StockFlow canonical names are recorded separately. Workshop-specific concepts such as Vehicle, Mechanic, Motor and Service Reminder must not be copied into generic inventory without a justified business requirement.
 
 ## 1. Source files inspected
 
@@ -12,9 +22,9 @@
 | H1 | `h1(1)(1).pdf` | 1 | Visual overview and selected entity labels; complete attribute transcription still open |
 | H2 | `h2(1).pdf` | 1 | Diagram rendered at 300 DPI; entity and selected attribute extraction recorded below |
 
-The archive register contains multiple H1/H2 variants. This checkpoint does not declare either inspected file the authoritative version. All distinct-content variants must be compared before a canonical source selection.
+The archive register contains multiple H1/H2 variants. Neither inspected file is declared authoritative. All distinct-content variants must be compared before canonical source selection.
 
-## 2. H2 — visually legible source entities and attributes
+## 2. H2 — Operational Work & Resource Scheduling Model
 
 ### 2.1 Requirement family
 
@@ -57,19 +67,28 @@ The diagram visually depicts a specialization/relationship structure around Requ
 - `Dealer Claim Type`: `Id Claim Type`; `Description`.
 - `Dealer Reminder Type`: `Id Reminder Type`; `Description`; `Messages`.
 
-### 2.5 H2 interpretation boundaries
+### 2.5 Interpretation boundaries and StockFlow adaptation
 
 - **SOURCE:** the labels and explicit `(FK)` markers listed above are visible in the inspected H2 rendering.
 - **INTERPRETATION:** Requirement appears to be a parent concept for work/service/product requirements and work-order/estimation records.
 - **INTERPRETATION:** Booking separates booking type, slot standard, concrete slot, booking, role and status.
-- **ADAPT candidate:** Booking capacity and work assignment patterns may inform warehouse task/resource scheduling, but workshop-specific Vehicle, Mechanic, Motor and Service Reminder semantics are not copied into generic inventory.
+- **ADAPT candidate:** capacity, slotting, work assignment and operational status-history patterns may inform warehouse task/resource scheduling.
+- **DO NOT COPY AS GENERIC INVENTORY:** workshop-specific Vehicle, Mechanic, Motor, dealer claims and service reminder semantics unless StockFlow's validated business scope requires them.
 - **OPEN:** connector cardinalities/optionality; precise subtype semantics; lifecycle transition rules; calendar/time-zone behavior; booking conflict policy; exact ownership of customer/vendor profiles; complete Communication Event CBD field transcription.
 
-## 3. H1 — initial visual findings
+## 3. H1 — Enterprise Party & Commercial Engagement Model
 
-The inspected H1 page is a dense logical model with visible clusters for Party/Person/Organization, prospect and sales requirements, product/vehicle-related sales concepts, communication and reminder concepts. It also contains numerous long relationship connectors. The current image review is sufficient to confirm that H1 is materially broader than a simple sales-order model, but not sufficient to publish a complete entity/attribute/key matrix.
+The inspected H1 page is a dense logical model with visible clusters for Party/Person/Organization, prospect and sales requirements, product/vehicle-related sales concepts, communication and reminder concepts. It also contains numerous long relationship connectors. The current image review confirms that H1 is materially broader than a simple sales-order model, but is not sufficient to publish a complete entity/attribute/key matrix.
 
 Selected H1 concepts already present in the working source catalogue include Party, Party Role, Person, Organization, Prospect, Prospect Source, Prospect Role, Salesman, Requirement, Sales Unit Requirement, Sale Type, Vehicle Sales Order, Party Document, Product, Ship To, Service Reminder, Dealer Claim Type and communication events. These remain a partial catalogue pending a full high-resolution, entity-by-entity transcription and comparison of every distinct H1 variant.
+
+### 3.1 StockFlow adaptation candidates
+
+- Party, Person, Organization, Party Role and Party Relationship → Party Management.
+- Prospect, Prospect Source, Prospect Role and sales engagement → Sales / Customer Engagement, subject to E1 process validation.
+- Product and product-related references → Product Master; source-specific vehicle/product distinctions must remain explicit.
+- Requirements and sales order references → Sales and Order Management only after lifecycle/ownership validation.
+- Communication and reminder patterns → cross-cutting Communication/Workflow capabilities; do not assume they belong to Party Management.
 
 ## 4. Key and relationship evidence policy
 
@@ -78,13 +97,13 @@ Selected H1 concepts already present in the working source catalogue include Par
 - Relationship connector lines are not translated into cardinality statements unless endpoint symbols are legible and recorded.
 - No SQL datatype, nullability, uniqueness, index, cascade behavior or transaction boundary is inferred from these logical diagrams.
 
-## 5. Remaining work before H1/H2 can be marked complete
+## 5. Remaining work before these source families can be marked complete
 
 1. Transcribe every H1 entity and attribute from all distinct-content H1 files.
 2. Transcribe every H2 entity and attribute from all distinct-content H2 files.
 3. Compare entity/attribute additions, removals, renames, FK markers and connector changes across variants.
 4. Record exact PK markers, connector endpoints and cardinalities only where visible.
-5. Build source-to-canonical alias mappings and ADOPT/ADAPT/DEFER/REJECT decisions with rationale.
-6. Have unresolved business semantics carried into E1 rather than silently resolved in E0.
+5. Build source-to-canonical alias mappings and ADOPT/ADAPT/DEFER/REJECT decisions with rationale and bounded-context ownership.
+6. Carry unresolved business semantics into E1 rather than silently resolving them in E0.
 
-**Gate:** H1/H2 are not complete and E0 remains in progress.
+**Gate:** H1 and H2 source reviews are not complete; E0 remains in progress.
