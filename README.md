@@ -122,7 +122,7 @@ See `docs/architecture/` for C4 diagrams, service boundaries, communication patt
 | Synchronous API | REST / gRPC | Client and service communication |
 | Containerization | Docker / Docker Compose | Local development environment |
 | Orchestration | Kubernetes (kind or minikube) | Later local deployment phase |
-| CI | GitHub Actions | Planned automation |
+| CI | GitHub Actions | Implemented baseline checks for Catalog, Inventory and PostgreSQL clean-install migrations |
 | Observability | Prometheus / Grafana | Planned metrics and dashboards |
 
 The project is designed to run locally without requiring paid cloud accounts or AWS, GCP, or Azure infrastructure.
