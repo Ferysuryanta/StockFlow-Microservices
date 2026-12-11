@@ -12,12 +12,12 @@ The supplied archive contains 42 PDF files. Content hashing identifies 34 unique
 | Approval | `approval.pdf` | Not yet visually reviewed |
 | Billing — variant A | `billing.pdf` | Visual checkpoint exists; exhaustive delta open |
 | Billing — variant B | `billing(1).pdf` | Distinct-content visual comparison open |
-| Category | `category.pdf` | Not yet visually reviewed |
+| Category | `category.pdf` | First-pass visual review/transcription completed |
 | Communication Event | `communication event.pdf` | Not yet visually reviewed |
 | Contact | `contact.pdf`, `contact(1).pdf` | Exact duplicate group; first-pass visual review/transcription completed |
-| Customer | `customer.pdf` | Not yet visually reviewed |
+| Customer | `customer.pdf` | First-pass visual review; exhaustive attribute transcription open |
 | Document | `document.pdf` | Not yet visually reviewed |
-| Facility | `facility.pdf`, `facility (1).pdf`, `facility(1).pdf` | Exact duplicate group; visual review still open |
+| Facility | `facility.pdf`, `facility (1).pdf`, `facility(1).pdf` | Exact duplicate group; first-pass visual review/transcription completed |
 | Fixed Asset | `fixed asset.pdf` | Not yet visually reviewed |
 | H1 — base | `h1.pdf`, `h1 (1).pdf` | Exact duplicate group; first-pass visual review and partial attribute extraction |
 | H1 — variant | `h1(1).pdf` | Distinct-content visual delta open |
@@ -32,13 +32,13 @@ The supplied archive contains 42 PDF files. Content hashing identifies 34 unique
 | Payment — variant | `payment(1).pdf` | Distinct-content visual delta open |
 | Position | `position.pdf` | First-pass visual review/transcription completed |
 | Pricing | `pricing.pdf` | Not yet visually reviewed |
-| Product | `product.pdf` | Not yet visually reviewed |
-| Quotation | `quotation.pdf` | Not yet visually reviewed |
+| Product | `product.pdf` | First-pass visual review/transcription completed |
+| Quotation | `quotation.pdf` | First-pass visual review/transcription completed |
 | Registration | `registration.pdf` | First-pass visual review/transcription completed |
 | Relationship | `relationship.pdf` | First-pass visual review/transcription completed |
 | Regional | `reqional.pdf` | First-pass visual review/transcription completed; filename spelling retained |
 | Requirement | `requirement.pdf` | Not yet visually reviewed |
-| Rule | `rule.pdf` | Not yet visually reviewed |
+| Rule | `rule.pdf` | First-pass visual review/transcription completed |
 | Shipment — base | `shipment.pdf`, `shipment (1).pdf` | Visual checkpoint exists; exhaustive delta open |
 | Shipment — variant | `shipment(1).pdf` | Distinct-content visual delta open |
 | Work Effort | `work-effort.pdf` | Not yet visually reviewed |
@@ -62,6 +62,7 @@ For variants, produce a delta table of added, removed, renamed or changed entiti
 
 - [H1/H2 visual evidence](h1-h2-visual-evidence-checkpoint.md)
 - [Enterprise Organization, Relationship and Contact Foundation visual review](enterprise-foundation-visual-review.md)
+- [Product, Facility, Commercial Rules and Customer Quotation visual review](product-facility-commercial-visual-review.md)
 - [Supplementary visual review notes](visual-diagram-review-notes.md)
 
 These are first-pass checkpoints, not exhaustive key/relationship transcriptions or source-family sign-offs.
