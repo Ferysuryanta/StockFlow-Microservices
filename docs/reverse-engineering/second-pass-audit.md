@@ -44,3 +44,24 @@ The audit re-fetched the current branch versions of the README, Catalog handler 
 This pass is static inspection only. None of the following is claimed as verified: Go compilation, automated tests, SQL syntax against PostgreSQL, clean migration execution, rollback behavior, Docker Compose startup, API behavior, concurrency safety, or event-driven integration.
 
 The next implementation checkpoint must run those checks in a reproducible local environment and record exact commands and outcomes.
+
+
+## 6. Critical Inventory migration-sequence incompatibility
+
+The current files `000001_create_inventory_schema.up.sql` and `000002_refine_inventory_schema.up.sql` are not mutually compatible as a clean-install sequence:
+
+- Migration 000001 already declares `inventories.product_variant_id UUID NOT NULL`.
+- Migration 000001 already declares `uq_inventory_warehouse_variant` and `uq_inventory_id_variant`.
+- Migration 000001 already declares `reservation_items` with `inventory_id` and the `fk_reservation_inventory` relationship; it does not declare the legacy `fk_reservation_inventory_product`, `uq_reservation_product`, or `reservation_items.product_id` that migration 000002 expects.
+- Migration 000002 attempts to add `inventories.product_variant_id` again, drop `uq_inventory_warehouse_product`, drop `fk_reservation_inventory_product`, drop `uq_reservation_product`, and add `reservation_items.product_variant_id` again.
+- These operations target a legacy schema state, not the schema actually produced by the current 000001 file. On a clean database, the duplicate-column operation alone is sufficient to fail the sequence.
+
+**Disposition:** Critical migration-chain defect. Do not run the current Inventory migration sequence on a clean database until the intended canonical baseline and migration history are reconciled. Determine whether 000001 was edited after 000002 was authored, inspect every migration and down migration, then choose one of two safe paths:
+1. If the project is still disposable/local and no shared database has applied the migrations, rebuild a coherent migration baseline and validate from an empty database; or
+2. If any persistent environment has applied them, preserve applied migration history and add forward-only corrective migrations with an explicit data-preservation plan.
+
+The repository's `docs/database-schema-audit.txt` is not an authoritative current-schema source: it describes an older Inventory baseline. The migration files themselves are the current evidence, and they must be audited as an ordered sequence.
+
+## 7. Verification status update
+
+The static review now confirms two independent critical migration defects: the Inventory migration chain is internally inconsistent, and the Order seed migration contains non-SQL shell/query text in a values list. Neither has been executed against PostgreSQL in this pass.
