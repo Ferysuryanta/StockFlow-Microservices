@@ -412,7 +412,6 @@ func isValidUUID(value string) bool {
 	return matched
 }
 
-
 // calculateTotalPages returns the number of pages required for totalData rows.
 // A non-positive total or limit produces zero pages; callers validate limit
 // before invoking this helper.
