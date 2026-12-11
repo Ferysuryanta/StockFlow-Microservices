@@ -70,3 +70,8 @@ This phase is documentation and analysis first. No production service code, data
 - [Canonical logical data model](../database/canonical-logical-data-model.md)
 - [Current-state gap and migration strategy](../database/current-state-gap-and-migration.md)
 - [Proposed ADR-005 to ADR-007](../architecture/adr/ADR-005-enterprise-party-and-facility.md)
+
+
+## Enterprise enhancement workstream
+
+See [Enterprise Enhancement](../enterprise/README.md) for the consolidated E0–E9 work programme, prioritized backlog, source evidence matrix, business-process validation register, bounded-context ownership rules, and E3–E6 design gates.
