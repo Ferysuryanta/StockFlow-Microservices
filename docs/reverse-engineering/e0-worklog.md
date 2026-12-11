@@ -3,31 +3,49 @@
 ## Current checkpoint
 
 **Working branch:** `feature/enterprise-reverse-engineering`  
-**Pull request:** #1 (Draft)  
+**Pull request:** #1 (closed pending reopening after complete work package)  
 **Code/migration changes:** None  
 **E0 status:** In progress
 
 ## Completed in this checkpoint
 
-- Read the H1 and H2 logical model PDF pages using the supplied source files.
-- Added a partial entity/attribute extraction preserving source labels.
-- Recorded explicit source references marked `(FK)` without inventing additional keys.
-- Recorded initial cross-model observations and extraction limitations.
-- Reconfirmed that source diagrams are logical models and do not, by themselves, define a complete physical schema.
+- Inspected the supplied archive: 42 PDFs, 34 unique byte-level content groups.
+- Identified seven exact duplicate groups and seven distinct-content variant families.
+- Extracted H1 and H2 initial entity/attribute samples.
+- Added a first-pass catalogue of supplementary source diagrams covering party, organization, product, category, customer, sales, order, pricing, agreement, inventory, shipment, billing, payment, fixed asset, work effort, communication event, document, approval, facility, position, registration, relationship and regional concepts.
+- Added a text-level variant comparison. Similarity metrics are explicitly treated as extraction diagnostics, not semantic equivalence.
+- Reconfirmed that text extraction does not preserve all diagram connector semantics.
 
-## Remaining E0 tasks
+## E0 deliverables
 
 | Work item | Status |
 |---|---|
-| Inventory every supplied PDF and validate unique-content groups | In progress |
-| Extract every entity and attribute per source PDF | In progress |
-| Inspect all diagram connectors and relationship cardinalities | Not complete |
-| Compare every differing H1/H2 and supplementary variant | Not complete |
-| Build canonical cross-source entity map | Not complete |
-| Create ADOPT / ADAPT / DEFER / REJECT decisions with evidence | Not complete |
-| Map source concepts to repository schemas and code | Initial audit only |
-| Publish reviewed Enterprise Architecture Baseline | Not complete |
+| E0-A — Inventory, hashes and duplicate groups | Complete at byte-level |
+| E0-B — Entity/attribute catalogue | Partial; requires full visual verification and exhaustive attribute capture |
+| E0-C — PK/FK, relationship and cardinality matrix | Not complete |
+| E0-D — Canonical cross-model consolidation | Draft |
+| E0-E — ADOPT / ADAPT / DEFER / REJECT matrix | Not complete |
+| E0-F — Repository-to-source traceability | Initial audit only |
+| E0-G — Enterprise Architecture Baseline | Pending E0-B through E0-F |
+
+## Documents
+
+- [Source inventory](source-model-inventory.md)
+- [Initial H1/H2 extract](h1-h2-initial-catalogue.md)
+- [Supplementary model catalogue](supplementary-model-catalogue.md)
+- [Variant comparison](variant-comparison.md)
+- [Repository traceability](repository-traceability.md)
+- [Enterprise capability baseline](enterprise-capability-baseline.md)
+
+## Remaining evidence work
+
+- Inspect the complete visual diagrams, especially H1/H2 and all distinct variants.
+- Capture all attributes and explicit key markers for every source entity.
+- Capture connector endpoints and cardinalities only where visually legible.
+- Resolve source-specific naming inconsistencies and preserve original labels.
+- Produce a complete source-to-canonical mapping and decision rationale.
+- Validate the inventory and source hashes against the original archive in the current work session.
 
 ## Gate before coding
 
-No production source code or database migration changes are authorized by this worklog. E0 must be completed and its evidence reviewed before E1–E6 architecture decisions are finalized and implementation tickets are opened.
+No production source code or database migration changes are authorized by this E0 worklog. Complete and review the evidence catalogue and architecture baseline before changing application code or database schema.
