@@ -49,3 +49,13 @@
 ## Gate before coding
 
 No enterprise schema redesign or feature implementation should begin until E0 is complete and the relevant E1–E6 gate is approved. Isolated defect fixes must be separated from domain/schema redesign and must have tests.
+
+
+## Implementation checkpoint
+
+- Fixed confirmed Catalog handler and pagination defects, with pagination helper tests.
+- Repaired malformed Order seed SQL tuple.
+- Reconciled Inventory migration 000002 against the already variant-based 000001 baseline as a no-op; persistent DBs must be inspected before rollout.
+- Aligned Catalog/Inventory ports and Inventory Go module path.
+- Added Makefile quality targets and GitHub Actions Go checks.
+- Runtime execution and CI verification remain pending; E0 visual source review is not complete.
