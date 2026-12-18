@@ -26,6 +26,8 @@ The quality programme must therefore distinguish:
 | Static analysis | CI runs `go vet ./...` for Catalog and Inventory | Present |
 | PostgreSQL migration chain | CI starts PostgreSQL 18 and runs every migration with golang-migrate: `up` → `down -all` → `up`, version and file-structure assertions (since 2026-12-18, ADR-008). Previously a hand-written file list that skipped Inventory 000003. | Present |
 | Seed assertions | CI checks selected row counts for Catalog, Inventory and Order | Present |
+| Migration upgrade path | CI migrates a Catalog database to version 2, upgrades it, and asserts that product rows are byte-identical and the new default is `DRAFT` (since 2026-12-18, ADR-009) | Present for Catalog; Inventory upgrade scenarios verified manually (ADR-008) |
+| Catalog integration tests | CI runs the repository tests against the migrated PostgreSQL 18 database: constraint names, JSONB decoding, lifecycle transitions, DRAFT-only delete, activate/delete race | Present |
 | Local repeatability | Root Makefile exposes `fmt`, `test`, `vet`, `check` | Present |
 | Database ownership | Database-per-service is documented and reflected in current schema direction | Design baseline present |
 | Architecture decisions | ADR-001 through ADR-004 exist | Present; revalidation against enterprise model remains open |

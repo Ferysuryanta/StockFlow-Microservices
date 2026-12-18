@@ -23,7 +23,7 @@ Supported query parameters:
 | `limit` | integer | Page size; default `10`; service validation caps it at `100` |
 | `search` | string | Searches product name, description, variant SKU, and barcode |
 | `category_id` | UUID string | Filters by one category |
-| `status` | string | `ACTIVE` or `INACTIVE` |
+| `status` | string | `DRAFT`, `ACTIVE`, `DISCONTINUED` or `INACTIVE` (case-insensitive; [ADR-009](../architecture/adr/ADR-009-product-lifecycle.md)). Filters on the **product** status. |
 
 ### Examples
 
@@ -79,7 +79,7 @@ The advanced search request supports the fields exercised during implementation:
 |---|---|---|
 | `search` | string | Search text |
 | `category_ids` | string array | Filter by multiple category UUIDs |
-| `statuses` | string array | Filter by multiple product statuses |
+| `statuses` | string array | Filter by multiple product statuses: `DRAFT`, `ACTIVE`, `DISCONTINUED`, `INACTIVE` |
 | `sort_by` | string | Sort field; must be validated/whitelisted by service |
 | `sort_order` | string | Sort direction such as `ASC` or `DESC` |
 | `page` | integer | Page number |
@@ -104,7 +104,7 @@ The advanced search request supports the fields exercised during implementation:
 {
   "statuses": [
     "ACTIVE",
-    "INACTIVE"
+    "DISCONTINUED"
   ],
   "page": 1,
   "limit": 10

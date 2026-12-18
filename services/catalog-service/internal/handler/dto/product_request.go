@@ -19,3 +19,9 @@ type UpdateProductRequest struct {
 	Description string `json:"description"`
 	Status      string `json:"status"`
 }
+
+// ChangeStatusRequest is the body of the product and variant status
+// endpoints (ADR-009).
+type ChangeStatusRequest struct {
+	Status string `json:"status"`
+}

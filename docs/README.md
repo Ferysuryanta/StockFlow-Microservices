@@ -15,7 +15,7 @@
 |---|---|---|
 | Current state, priorities and milestone plan | [quality/architecture-audit-v2-2026-12-18.md](quality/architecture-audit-v2-2026-12-18.md) | Accepted 2026-12-18. Milestones M0–M5 plus the E0 track |
 | Quality gate and CI evidence | [quality/engineering-quality-gate.md](quality/engineering-quality-gate.md) | |
-| Architecture decisions | [architecture/adr/README.md](architecture/adr/README.md) | ADR-001…008 |
+| Architecture decisions | [architecture/adr/README.md](architecture/adr/README.md) | ADR-001…009 |
 | Bounded contexts and ownership | [architecture/bounded-context-map.md](architecture/bounded-context-map.md) | Working proposal |
 | Context integration rules | [enterprise/e2-context-ownership-and-integration.md](enterprise/e2-context-ownership-and-integration.md) | |
 | Business capabilities and processes (E1) | [business-analysis/enterprise-capability-and-process-baseline.md](business-analysis/enterprise-capability-and-process-baseline.md) | |
@@ -25,6 +25,8 @@
 | Physical schema and migration state | [database/current-state-gap-and-migration.md](database/current-state-gap-and-migration.md) | |
 | Migration rules | [database/migration-strategy.md](database/migration-strategy.md) | Plus ADR-008 |
 | E3–E6 design gates | [enterprise/e3-e6-design-gate-checklist.md](enterprise/e3-e6-design-gate-checklist.md) | |
+| Event specifications (E5) | [enterprise/e5-catalog-events.md](enterprise/e5-catalog-events.md) | Specified, not implemented |
+| Product lifecycle | [architecture/adr/ADR-009-product-lifecycle.md](architecture/adr/ADR-009-product-lifecycle.md) | |
 | Enhancement backlog | [enterprise/enhancement-backlog.md](enterprise/enhancement-backlog.md) | Sequenced by the Audit v2 milestones |
 | Catalog API | [api/api-overview.md](api/api-overview.md), [api/catalog-api.md](api/catalog-api.md), [api/product-search-api.md](api/product-search-api.md) | No OpenAPI yet (TD-8) |
 | E0 source inventory and open evidence questions | [reverse-engineering/source-model-inventory.md](reverse-engineering/source-model-inventory.md) | |

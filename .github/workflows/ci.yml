@@ -110,10 +110,27 @@ jobs:
       - name: Order migration round-trip
         run: scripts/migration-roundtrip.sh services/order-service order_db
 
+      # ADR-009: migration 000003 must upgrade an existing version-2 database
+      # without rewriting any product row, and new rows must default to DRAFT.
+      - name: Catalog upgrade from version 2 (product lifecycle)
+        run: |
+          createdb -h localhost -U stockflow_admin catalog_upgrade_db
+          url="${DATABASE_BASE_URL}/catalog_upgrade_db?sslmode=disable"
+          migrate -path services/catalog-service/migrations -database "$url" up 2
+          snapshot="SELECT md5(string_agg(id::text || status || updated_at::text, ',' ORDER BY id)) FROM products"
+          before="$(psql -At -h localhost -U stockflow_admin -d catalog_upgrade_db -c "$snapshot")"
+          migrate -path services/catalog-service/migrations -database "$url" up
+          after="$(psql -At -h localhost -U stockflow_admin -d catalog_upgrade_db -c "$snapshot")"
+          test "$before" = "$after"
+          test "$(psql -At -h localhost -U stockflow_admin -d catalog_upgrade_db -c 'SELECT version FROM schema_migrations WHERE NOT dirty')" = "3"
+          test "$(psql -At -h localhost -U stockflow_admin -d catalog_upgrade_db -c "SELECT column_default FROM information_schema.columns WHERE table_name = 'products' AND column_name = 'status'")" = "'DRAFT'::character varying"
+
       - name: Assert seeded row counts
         run: |
           test "$(psql -At -h localhost -U stockflow_admin -d catalog_db -c 'SELECT count(*) FROM products')" = "10"
           test "$(psql -At -h localhost -U stockflow_admin -d catalog_db -c 'SELECT count(*) FROM product_variants')" = "20"
+          test "$(psql -At -h localhost -U stockflow_admin -d catalog_db -c "SELECT count(*) FROM products WHERE status = 'ACTIVE'")" = "10"
+          test "$(psql -At -h localhost -U stockflow_admin -d catalog_db -c "SELECT count(*) FROM product_variants WHERE status = 'ACTIVE'")" = "20"
           test "$(psql -At -h localhost -U stockflow_admin -d inventory_db -c 'SELECT count(*) FROM inventories')" = "20"
           test "$(psql -At -h localhost -U stockflow_admin -d inventory_db -c 'SELECT count(*) FROM stock_movements')" = "20"
           test "$(psql -At -h localhost -U stockflow_admin -d order_db -c 'SELECT count(*) FROM orders')" = "5"

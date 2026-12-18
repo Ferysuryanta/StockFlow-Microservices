@@ -31,7 +31,7 @@
 | ENH-012 | Inventory stock invariants | Define stock dimensions, ledger posting, balance projection, reservation races and idempotency. |
 | ENH-013 | Order lifecycle and snapshots | Define state machine, price/address snapshots, cancellation/partial fulfillment and duplicate submission behavior. |
 | ENH-014 | Catalog compatibility | Review ProductVariant JSON naming, delete/archive semantics and API compatibility before changing behavior. |
-| ENH-015 | Runtime readiness | Standardize health/readiness, graceful shutdown, config and service ports across deployables. |
+| ENH-015 | Runtime readiness | Standardize health/readiness, graceful shutdown, config and service ports across deployables. **Partly delivered in M1 (2026-12-18):** Catalog and Inventory have server timeouts, graceful shutdown and JSON logs; Catalog has request logging, panic recovery and a 1 MiB body limit. Still open: separate readiness vs liveness endpoints and a shared config/port convention. |
 
 ## P1 — Enterprise business capability
 
