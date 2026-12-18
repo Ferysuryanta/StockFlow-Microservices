@@ -1,7 +1,8 @@
 # ADR-006: Inventory Movement Ledger and Balance Projection
 
-- Status: Accepted
-- Date: 2026-12-11
+- Status: **Accepted** for Phase 1. The project owner approved the M2 decisions on 2026-12-18 (see "Decision (M2)" below).
+- Date: 2026-12-11 (proposal); 2026-12-18 (M2 decisions)
+- Related: [ADR-009](ADR-009-product-lifecycle.md) (product lifecycle), [ADR-003](003-reservation-expiration.md) (reservation expiry), [migration plan](../../database/inventory-m3-migration-plan.md), [Inventory API draft](../../api/inventory-api-draft.yaml), [Architecture Audit v2 §M2](../../quality/architecture-audit-v2-2026-12-18.md)
 
 ## Context
 
