@@ -205,4 +205,8 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
   - `inventories.product_id` must come from Catalog.
   - All four are addressed by the plan.
 - M3 is split: **M3a** (core ledger, quantity type, Catalog variant endpoint, receipts/adjustments) and **M3b** (returns, inspection, scrap).
-- Documentation only. No code, migration or Git history changed; nothing committed by the assistant (the owner commits manually).
+- Documentation only. No code, migration or Git history changed. Committed as `f53af08` and pushed to the working branch at the owner's request, without a PR.
+- Re-check the same day:
+  - fixed four OpenAPI/worklog inconsistencies;
+  - tested the migration plan's assumptions on a disposable PostgreSQL 16 database;
+  - replaced the session-flag balance guard with `pg_trigger_depth()`, because any client could set the flag and edit balances directly ([plan §6](../database/inventory-m3-migration-plan.md#6-feasibility-checks-performed-2026-12-18)).

@@ -110,14 +110,13 @@ New CHECK: `movement_type <> 'ADJUSTMENT' OR reason_code IS NOT NULL`.
    - `BEFORE UPDATE OR DELETE ON stock_movements` → `RAISE EXCEPTION`;
    - `BEFORE TRUNCATE` → `RAISE EXCEPTION`.
    - The same for `stock_postings`.
-2. **Balance written only by the ledger.** `AFTER INSERT ON stock_movements FOR EACH ROW`:
-   - sets the transaction-local flag `stockflow.ledger_write = on`;
-   - applies the deltas with `UPDATE inventories SET quantity_on_hand = quantity_on_hand + NEW.on_hand_delta, …`;
-   - resets the flag.
-   - The CHECK constraints reject a negative result, which aborts the whole posting.
+2. **Balance written only by the ledger.** `AFTER INSERT ON stock_movements FOR EACH ROW` applies the deltas with `UPDATE inventories SET quantity_on_hand = quantity_on_hand + NEW.on_hand_delta, …`. The CHECK constraints reject a negative result, which aborts the whole posting, movement included.
 3. **No direct balance edits:**
-   - `BEFORE UPDATE ON inventories` rejects a change to any quantity column unless the flag is on;
+   - `BEFORE UPDATE ON inventories` rejects a change to any quantity column when `pg_trigger_depth() < 2`, that is, when the update does not come from the movement trigger;
+   - updates of other columns, such as `updated_at`, stay allowed;
    - `BEFORE INSERT ON inventories` requires all quantities to be zero, because a balance starts empty and is filled by movements.
+   - **Do not use a session flag** such as `set_config('stockflow.ledger_write', …)` for this guard: any client can `SET` it and bypass the check (reproduced, see §6).
+   - Limit: the table owner can disable triggers. The service should eventually connect as a non-owner role.
 4. **Reconciliation view** `v_inventory_reconciliation`: lists every balance row whose quantities differ from the sum of its movement deltas. It must return **zero rows**.
 
 The application inserts the posting and its movements; it never updates `inventories` itself (decision g). The application locks the balance rows first with `SELECT … FOR UPDATE ORDER BY id`.
@@ -167,3 +166,17 @@ Note on the seed rollback: in an `up → down -all → up` round-trip, `000008.d
 | Triggers hide logic from Go code reviewers | ADR-006 documents it; integration tests cover each trigger; the trigger body stays small |
 | Legacy movements without keys (only on non-CI databases) | Deterministic `LEGACY-<id>` keys; counted and verified inside the migration |
 | Catalog outage blocks all postings | Accepted by the owner (fail-closed); `Retry-After` plus idempotent retry |
+
+## 6. Feasibility checks performed (2026-12-18)
+
+The plan's assumptions were tested on a disposable PostgreSQL 16 database at Inventory version 5 with the seed data, inside transactions that were rolled back. No migration file was written.
+
+| Assumption | Result |
+|---|---|
+| `ALTER COLUMN … TYPE` fails while the generated `quantity_available` exists | Confirmed: `cannot alter type of a column used by a generated column` |
+| Drop the generated column → change the types → re-create it keeps the values | Confirmed: Σ on-hand 1800 before and after, 0 rows with a wrong `quantity_available` |
+| The count-unit CHECK rejects a fraction on an `H87` balance | Confirmed: `chk_inventory_count_unit` violation for `100.500` |
+| The movement trigger updates the balance; UPDATE and DELETE on movements are rejected | Confirmed: receipt of 5 → 105; both rejected as append-only |
+| A posting that would make stock negative rolls back together with its movement | Confirmed: `chk_inventory_available` violation, 0 movement rows, balance unchanged |
+| Guard by session flag | **Rejected:** `SET LOCAL stockflow.ledger_write = 'on'` let a client set a balance to 999 directly |
+| Guard by `pg_trigger_depth()` | Confirmed: a direct update is rejected even with the flag set; an update through a movement works; non-quantity updates are allowed |
