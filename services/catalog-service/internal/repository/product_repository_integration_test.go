@@ -73,6 +73,7 @@ func createTestProduct(t *testing.T, repo *ProductRepository, sku string) *domai
 		t.Fatalf("create product: %v", err)
 	}
 
+	// The product is still DRAFT, so the repository may delete it (ADR-009).
 	t.Cleanup(func() {
 		_ = repo.Delete(context.Background(), created.ID)
 	})

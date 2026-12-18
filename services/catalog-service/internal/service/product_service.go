@@ -21,6 +21,8 @@ type ProductRepository interface {
 	FindAllAdvanced(
 		ctx context.Context,
 		filter domain.AdvancedProductFilter) ([]domain.Product, int64, error)
+	ChangeProductStatus(ctx context.Context, id string, status string) (*domain.Product, error)
+	ChangeVariantStatus(ctx context.Context, productID string, variantID string, status string) (*domain.Product, error)
 }
 
 type ProductListResult struct {
@@ -76,8 +78,9 @@ func (s *ProductService) CreateProduct(
 		return nil, fmt.Errorf("%w: at least one product variant is required", domain.ErrInvalidProductInput)
 	}
 
-	// Set default product status.
-	product.Status = "ACTIVE"
+	// New products and their variants start as DRAFT (ADR-009). They are
+	// released with ChangeProductStatus.
+	product.Status = domain.StatusDraft
 
 	// Validate each product variant.
 	for i := range product.Variants {
@@ -104,7 +107,7 @@ func (s *ProductService) CreateProduct(
 			variant.Attributes = map[string]any{}
 		}
 
-		variant.Status = "ACTIVE"
+		variant.Status = domain.StatusDraft
 	}
 
 	// Persist product and variants through repository
@@ -142,13 +145,11 @@ func (s *ProductService) GetAllProducts(ctx context.Context, filter domain.Produ
 			domain.ErrInvalidProductInput)
 	}
 
-	filter.Status = strings.TrimSpace(filter.Status)
-	if filter.Status != "" &&
-		filter.Status != "ACTIVE" &&
-		filter.Status != "INACTIVE" {
+	filter.Status = strings.ToUpper(strings.TrimSpace(filter.Status))
+	if filter.Status != "" && !domain.IsLifecycleStatus(filter.Status) {
 		return nil, fmt.Errorf(
-			"%w: status must be ACTIVE or INACTIVE",
-			domain.ErrInvalidProductInput)
+			"%w: status must be one of %s",
+			domain.ErrInvalidProductInput, lifecycleStatusList)
 	}
 
 	// 3. Calculate database offset
@@ -234,9 +235,20 @@ func (s *ProductService) UpdateProduct(
 			domain.ErrInvalidProductInput)
 	}
 
-	if product.Status != "ACTIVE" && product.Status != "INACTIVE" {
-		return nil, fmt.Errorf("%w: status must be ACTIVE or INACTIVE",
-			domain.ErrInvalidProductInput)
+	// The lifecycle status is not changed by a product update (ADR-009). A
+	// client may still send the status it read, for example after GET, as
+	// long as it matches the current status.
+	if product.Status != "" {
+		current, err := s.repo.FindByID(ctx, id)
+		if err != nil {
+			return nil, fmt.Errorf("update product: %w", err)
+		}
+
+		if product.Status != current.Status {
+			return nil, fmt.Errorf(
+				"%w: status cannot be changed with a product update; use PATCH /api/v1/products/{id}/status",
+				domain.ErrInvalidProductInput)
+		}
 	}
 
 	updatedProduct, err := s.repo.Update(
@@ -267,6 +279,72 @@ func (s *ProductService) DeleteProduct(
 	}
 
 	return nil
+}
+
+// ChangeProductStatus moves a product through its lifecycle (ADR-009).
+func (s *ProductService) ChangeProductStatus(
+	ctx context.Context,
+	id string,
+	status string) (*domain.Product, error) {
+
+	id = strings.TrimSpace(id)
+	if err := validateProductID(id); err != nil {
+		return nil, err
+	}
+
+	status, err := normalizeLifecycleStatus(status)
+	if err != nil {
+		return nil, err
+	}
+
+	product, err := s.repo.ChangeProductStatus(ctx, id, status)
+	if err != nil {
+		return nil, fmt.Errorf("change product status: %w", err)
+	}
+
+	return product, nil
+}
+
+// ChangeVariantStatus moves one product variant through its lifecycle
+// (ADR-009).
+func (s *ProductService) ChangeVariantStatus(
+	ctx context.Context,
+	productID string,
+	variantID string,
+	status string) (*domain.Product, error) {
+
+	productID = strings.TrimSpace(productID)
+	if err := validateProductID(productID); err != nil {
+		return nil, err
+	}
+
+	variantID = strings.TrimSpace(variantID)
+	if variantID == "" || !isValidUUID(variantID) {
+		return nil, fmt.Errorf("%w: invalid variant ID format", domain.ErrInvalidProductInput)
+	}
+
+	status, err := normalizeLifecycleStatus(status)
+	if err != nil {
+		return nil, err
+	}
+
+	product, err := s.repo.ChangeVariantStatus(ctx, productID, variantID, status)
+	if err != nil {
+		return nil, fmt.Errorf("change variant status: %w", err)
+	}
+
+	return product, nil
+}
+
+const lifecycleStatusList = "DRAFT, ACTIVE, DISCONTINUED or INACTIVE"
+
+func normalizeLifecycleStatus(status string) (string, error) {
+	status = strings.ToUpper(strings.TrimSpace(status))
+	if !domain.IsLifecycleStatus(status) {
+		return "", fmt.Errorf("%w: status must be one of %s",
+			domain.ErrInvalidProductInput, lifecycleStatusList)
+	}
+	return status, nil
 }
 
 func (s *ProductService) AdvancedSearchProducts(ctx context.Context, request dto.AdvancedProductSearchRequest) (
@@ -359,7 +437,7 @@ func normalizeAdvancedProductFilter(
 	for _, status := range filter.Statuses {
 		status = strings.ToUpper(strings.TrimSpace(status))
 
-		if status != "ACTIVE" && status != "INACTIVE" {
+		if !domain.IsLifecycleStatus(status) {
 			return filter, fmt.Errorf(
 				"%w: invalid product status: %s",
 				domain.ErrInvalidProductInput,

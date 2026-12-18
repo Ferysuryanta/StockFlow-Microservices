@@ -37,15 +37,21 @@ func (r *ProductRepository) Create(
 		_ = tx.Rollback(context.Background())
 	}()
 
-	// 1. Insert product
+	// 1. Insert product. A product without an explicit status starts as
+	// DRAFT (ADR-009), the same as the column default.
 	createdProduct := &domain.Product{}
+
+	if product.Status == "" {
+		product.Status = domain.StatusDraft
+	}
 
 	err = tx.QueryRow(ctx,
 		`INSERT INTO products (
                       category_id,
                       name,
-                      description)
-                      VALUES ($1, $2, $3)
+                      description,
+                      status)
+                      VALUES ($1, $2, $3, $4)
 			  RETURNING
 				id::text,
 				category_id::text,
@@ -57,7 +63,8 @@ func (r *ProductRepository) Create(
 			  `,
 		product.CategoryID,
 		product.Name,
-		product.Description).Scan(
+		product.Description,
+		product.Status).Scan(
 		&createdProduct.ID,
 		&createdProduct.CategoryID,
 		&createdProduct.Name,
@@ -80,6 +87,10 @@ func (r *ProductRepository) Create(
 			attributes = map[string]any{}
 		}
 
+		if variant.Status == "" {
+			variant.Status = domain.StatusDraft
+		}
+
 		attributesJSON, err := json.Marshal(attributes)
 		if err != nil {
 			return nil, fmt.Errorf("marshal variant attributes: %w", err)
@@ -92,8 +103,9 @@ func (r *ProductRepository) Create(
                               product_id,
                               sku,
                               barcode,
-                              attributes)
-						  VALUES ($1, $2, NULLIF($3, ''), $4)
+                              attributes,
+                              status)
+						  VALUES ($1, $2, NULLIF($3, ''), $4, $5)
 						  RETURNING 
 						  id::text,
 						  product_id::text,
@@ -107,7 +119,8 @@ func (r *ProductRepository) Create(
 			createdProduct.ID,
 			variant.SKU,
 			variant.Barcode,
-			attributesJSON).Scan(
+			attributesJSON,
+			variant.Status).Scan(
 
 			&createdVariant.ID,
 			&createdVariant.ProductID,
@@ -174,7 +187,8 @@ func (r *ProductRepository) FindByID(ctx context.Context, id string) (*domain.Pr
 		return nil, fmt.Errorf("find product: %w", err)
 	}
 
-	// Retrieve product variants.
+	// Retrieve product variants. Variants created in one transaction share
+	// created_at, so sku breaks the tie and keeps the order stable.
 	rows, err := r.db.Query(ctx,
 		`SELECT
 					   id::text,
@@ -186,8 +200,8 @@ func (r *ProductRepository) FindByID(ctx context.Context, id string) (*domain.Pr
 					   created_at,
 					   updated_at
 				   FROM product_variants
-				   WHERE product_id = $1 
-				   ORDER BY created_at `,
+				   WHERE product_id = $1
+				   ORDER BY created_at, sku`,
 		product.ID)
 
 	if err != nil {
@@ -296,7 +310,7 @@ func (r *ProductRepository) FindAll(
 							'created_at', pv.created_at,
 							'updated_at', pv.updated_at
 						)
-						ORDER BY pv.created_at ASC
+						ORDER BY pv.created_at ASC, pv.sku ASC
 					)
 					FROM product_variants pv
 					WHERE pv.product_id = p.id
@@ -480,7 +494,7 @@ func (r *ProductRepository) FindAllAdvanced(
                             'created_at', pv.created_at,
                             'updated_at', pv.updated_at
                         )
-                        ORDER BY pv.created_at ASC
+                        ORDER BY pv.created_at ASC, pv.sku ASC
                     )
                     FROM product_variants pv
                     WHERE pv.product_id = p.id
@@ -560,6 +574,8 @@ func (r *ProductRepository) FindAllAdvanced(
 
 }
 
+// Update changes the descriptive fields of a product. The lifecycle status is
+// changed only through ChangeProductStatus (ADR-009).
 func (r *ProductRepository) Update(ctx context.Context, id string, product domain.Product) (*domain.Product, error) {
 
 	updateProduct := &domain.Product{}
@@ -572,7 +588,6 @@ func (r *ProductRepository) Update(ctx context.Context, id string, product domai
 				category_id = $2,
 				name = $3,
 				description = $4,
-				status = $5,
 				updated_at = now()
 				
 			WHERE id = $1
@@ -587,8 +602,7 @@ func (r *ProductRepository) Update(ctx context.Context, id string, product domai
 		id,
 		product.CategoryID,
 		product.Name,
-		product.Description,
-		product.Status).Scan(
+		product.Description).Scan(
 		&updateProduct.ID,
 		&updateProduct.CategoryID,
 		&updateProduct.Name,
@@ -623,7 +637,28 @@ func (r *ProductRepository) Delete(
 		_ = tx.Rollback(context.Background())
 	}()
 
-	// 3. Delete product variants first.
+	// 3. Lock the product and allow a hard delete only while it is DRAFT
+	// (ADR-009). A released product may be referenced by other services,
+	// which cannot be checked with a foreign key across databases.
+	var status string
+
+	err = tx.QueryRow(ctx,
+		`SELECT status FROM products WHERE id = $1 FOR UPDATE`,
+		id).Scan(&status)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.ErrProductNotFound
+	}
+
+	if err != nil {
+		return fmt.Errorf("lock product for delete: %w", err)
+	}
+
+	if !domain.CanHardDelete(status) {
+		return fmt.Errorf("%w: product is %s", domain.ErrProductNotDraft, status)
+	}
+
+	// 4. Delete product variants first.
 	_, err = tx.Exec(ctx,
 		`DELETE FROM product_variants WHERE product_id = $1`,
 		id)
@@ -632,7 +667,7 @@ func (r *ProductRepository) Delete(
 		return handleProductDeleteErr(err)
 	}
 
-	// 4. Delete the product and check whether it exists
+	// 5. Delete the product
 	var deletedProductID string
 
 	err = tx.QueryRow(
@@ -651,12 +686,140 @@ func (r *ProductRepository) Delete(
 		return handleProductDeleteErr(err)
 	}
 
-	// 5. Commit transaction
+	// 6. Commit transaction
 	if err := tx.Commit(ctx); err != nil {
-		return fmt.Errorf("Commit delete product transaction :%w", err)
+		return fmt.Errorf("commit delete product transaction :%w", err)
 	}
 
 	return nil
+}
+
+// ChangeProductStatus moves a product to a new lifecycle status. The product
+// row is locked, so concurrent changes are serialized and the transition is
+// validated against the committed status. Activating a DRAFT product releases
+// its DRAFT variants in the same transaction.
+func (r *ProductRepository) ChangeProductStatus(
+	ctx context.Context,
+	id string,
+	target string) (*domain.Product, error) {
+
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("begin change product status transaction: %w", err)
+	}
+
+	defer func() {
+		_ = tx.Rollback(context.Background())
+	}()
+
+	var current string
+
+	err = tx.QueryRow(ctx,
+		`SELECT status FROM products WHERE id = $1 FOR UPDATE`,
+		id).Scan(&current)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, domain.ErrProductNotFound
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("lock product: %w", err)
+	}
+
+	if err := domain.ValidateProductTransition(current, target); err != nil {
+		return nil, err
+	}
+
+	if current != target {
+		if _, err := tx.Exec(ctx,
+			`UPDATE products SET status = $2, updated_at = now() WHERE id = $1`,
+			id, target); err != nil {
+			return nil, fmt.Errorf("update product status: %w", err)
+		}
+
+		if current == domain.StatusDraft && target == domain.StatusActive {
+			if _, err := tx.Exec(ctx,
+				`UPDATE product_variants
+				    SET status = $2, updated_at = now()
+				  WHERE product_id = $1 AND status = $3`,
+				id, domain.StatusActive, domain.StatusDraft); err != nil {
+				return nil, fmt.Errorf("activate draft variants: %w", err)
+			}
+		}
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("commit change product status: %w", err)
+	}
+
+	return r.FindByID(ctx, id)
+}
+
+// ChangeVariantStatus moves one variant of a product to a new lifecycle
+// status. The product row is share-locked and the variant row is locked, so a
+// concurrent product status change cannot interleave with the check.
+func (r *ProductRepository) ChangeVariantStatus(
+	ctx context.Context,
+	productID string,
+	variantID string,
+	target string) (*domain.Product, error) {
+
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("begin change variant status transaction: %w", err)
+	}
+
+	defer func() {
+		_ = tx.Rollback(context.Background())
+	}()
+
+	var productStatus string
+
+	err = tx.QueryRow(ctx,
+		`SELECT status FROM products WHERE id = $1 FOR SHARE`,
+		productID).Scan(&productStatus)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, domain.ErrProductNotFound
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("lock product: %w", err)
+	}
+
+	var current string
+
+	err = tx.QueryRow(ctx,
+		`SELECT status FROM product_variants
+		  WHERE id = $1 AND product_id = $2
+		  FOR UPDATE`,
+		variantID, productID).Scan(&current)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, domain.ErrVariantNotFound
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("lock product variant: %w", err)
+	}
+
+	if err := domain.ValidateVariantTransition(productStatus, current, target); err != nil {
+		return nil, err
+	}
+
+	if current != target {
+		if _, err := tx.Exec(ctx,
+			`UPDATE product_variants SET status = $2, updated_at = now() WHERE id = $1`,
+			variantID, target); err != nil {
+			return nil, fmt.Errorf("update variant status: %w", err)
+		}
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("commit change variant status: %w", err)
+	}
+
+	return r.FindByID(ctx, productID)
 }
 
 // Map PostgreSQL errors to domain errors.

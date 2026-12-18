@@ -12,5 +12,6 @@ This folder stores decisions that materially affect the architecture. Each ADR s
 | [ADR-006](ADR-006-inventory-ledger-and-balance.md) | Inventory movement ledger and balance projection | Proposed |
 | [ADR-007](ADR-007-domain-ownership-and-integration.md) | Domain ownership and integration | Proposed |
 | [ADR-008](ADR-008-inventory-migration-000003-remediation.md) | Inventory migration 000003 remediation and migration-tool CI | Accepted |
+| [ADR-009](ADR-009-product-lifecycle.md) | Product and variant lifecycle: DRAFT/ACTIVE/DISCONTINUED/INACTIVE, hard delete only in DRAFT, no SKU reuse | Accepted |
 
 Update an ADR rather than silently changing a decision. If a decision is superseded, record the replacement and link both records.

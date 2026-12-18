@@ -38,16 +38,16 @@ Indexes and constraints observed:
 | `category_id` | `uuid` | No | — |
 | `name` | `varchar(200)` | No | — |
 | `description` | `text` | Yes | — |
-| `status` | `varchar(20)` | No | `'ACTIVE'` |
+| `status` | `varchar(20)` | No | `'DRAFT'` (since migration 000003; was `'ACTIVE'`) |
 | `created_at` | `timestamp with time zone` | No | `now()` |
 | `updated_at` | `timestamp with time zone` | No | `now()` |
 
 Indexes and constraints observed:
 - Primary key: `products_pkey` on `id`.
-- Index: `idx_products_category_id` on `category_id`.
+- Index: `idx_products_category` on `category_id`.
 - Index: `idx_products_status` on `status`.
 - CHECK `chk_product_name`: trimmed name must not be empty.
-- CHECK `chk_product_status`: status must be `ACTIVE` or `INACTIVE`.
+- CHECK `chk_product_status`: status must be `DRAFT`, `ACTIVE`, `DISCONTINUED` or `INACTIVE` (migration 000003, [ADR-009](../architecture/adr/ADR-009-product-lifecycle.md)).
 - Foreign key `products_category_id_fkey`: `category_id` references `categories(id)` with `ON DELETE RESTRICT`.
 
 ## 4. `product_variants`
@@ -57,20 +57,20 @@ Indexes and constraints observed:
 | `id` | `uuid` | No | `gen_random_uuid()` |
 | `product_id` | `uuid` | No | — |
 | `sku` | `varchar(100)` | No | — |
-| `barcode` | `varchar(100)` | No | — |
+| `barcode` | `varchar(100)` | Yes | — |
 | `attributes` | `jsonb` | No | `'{}'::jsonb` |
-| `status` | `varchar(20)` | No | `'ACTIVE'` |
+| `status` | `varchar(20)` | No | `'DRAFT'` (since migration 000003; was `'ACTIVE'`) |
 | `created_at` | `timestamp with time zone` | No | `now()` |
 | `updated_at` | `timestamp with time zone` | No | `now()` |
 
 Indexes and constraints observed:
 - Primary key: `product_variants_pkey` on `id`.
-- Index: `idx_product_variants_product_id` on `product_id`.
+- Index: `idx_product_variants_product` on `product_id`.
 - Index: `idx_product_variants_status` on `status`.
 - Unique constraint/index: `product_variants_barcode_key` on `barcode`.
 - Unique constraint/index: `product_variants_sku_key` on `sku`.
 - CHECK `chk_variant_sku`: trimmed SKU must not be empty.
-- CHECK `chk_variant_status`: status must be `ACTIVE` or `INACTIVE`.
+- CHECK `chk_variant_status`: status must be `DRAFT`, `ACTIVE`, `DISCONTINUED` or `INACTIVE` (migration 000003).
 - Foreign key `product_variants_product_id_fkey`: `product_id` references `products(id)` with `ON DELETE RESTRICT`.
 
 ## 5. `schema_migrations`
@@ -96,3 +96,7 @@ The table exists in `public`. Its column definitions were not included in the sc
 - `attributes` is JSONB and defaults to an empty JSON object in the database.
 - Verify whether the application normalizes nullable values consistently in API responses.
 - Capture `\d schema_migrations` and full index definitions if a complete migration audit is required.
+
+## Change note (2026-12-18)
+
+Migration `000003_product_lifecycle_status` widened both status CHECKs and changed both defaults to `DRAFT` ([ADR-009](../architecture/adr/ADR-009-product-lifecycle.md)); existing rows kept their status. The same review corrected three statements above against the live schema: `barcode` is nullable, and the indexes are named `idx_products_category` and `idx_product_variants_product`. Categories keep `ACTIVE`/`INACTIVE`.

@@ -3,7 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -59,7 +59,6 @@ func (h *ProductHandler) CreateProduct(w http.ResponseWriter, r *http.Request) {
 		product)
 
 	if err != nil {
-		log.Printf("ERROR CreateProduct: %+v", err)
 		writeProductError(w, err)
 		return
 	}
@@ -149,7 +148,6 @@ func (h *ProductHandler) GetProductByID(w http.ResponseWriter, r *http.Request) 
 	product, err := h.productService.GetProductByID(r.Context(), id)
 
 	if err != nil {
-		log.Printf("ERROR GetProductByID: %+v", err)
 		writeProductError(w, err)
 		return
 	}
@@ -227,6 +225,73 @@ func (h *ProductHandler) DeleteProduct(
 
 }
 
+// ChangeProductStatus handles PATCH /api/v1/products/{id}/status.
+func (h *ProductHandler) ChangeProductStatus(
+	w http.ResponseWriter,
+	r *http.Request) {
+
+	request, ok := decodeChangeStatusRequest(w, r)
+	if !ok {
+		return
+	}
+
+	product, err := h.productService.ChangeProductStatus(
+		r.Context(),
+		r.PathValue("id"),
+		request.Status)
+
+	if err != nil {
+		writeProductError(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, toProductResponse(product))
+}
+
+// ChangeVariantStatus handles
+// PATCH /api/v1/products/{id}/variants/{variantId}/status.
+func (h *ProductHandler) ChangeVariantStatus(
+	w http.ResponseWriter,
+	r *http.Request) {
+
+	request, ok := decodeChangeStatusRequest(w, r)
+	if !ok {
+		return
+	}
+
+	product, err := h.productService.ChangeVariantStatus(
+		r.Context(),
+		r.PathValue("id"),
+		r.PathValue("variantId"),
+		request.Status)
+
+	if err != nil {
+		writeProductError(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, toProductResponse(product))
+}
+
+func decodeChangeStatusRequest(
+	w http.ResponseWriter,
+	r *http.Request) (dto.ChangeStatusRequest, bool) {
+
+	var request dto.ChangeStatusRequest
+
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+
+	if err := decoder.Decode(&request); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{
+			"error": "invalid request body",
+		})
+		return request, false
+	}
+
+	return request, true
+}
+
 func (h *ProductHandler) AdvancedSearchProducts(
 	w http.ResponseWriter,
 	r *http.Request) {
@@ -252,7 +317,6 @@ func (h *ProductHandler) AdvancedSearchProducts(
 		request)
 
 	if err != nil {
-		log.Printf("ERROR AdvancedSearchProducts: %+v", err)
 		writeProductError(w, err)
 		return
 	}
@@ -331,9 +395,20 @@ func writeProductError(
 			"error": "product sku already exists",
 		})
 
+	case errors.Is(err, domain.ErrVariantNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{
+			"error": "product variant not found",
+		})
+
 	case errors.Is(err, domain.ErrProductInUse):
 		writeJSON(w, http.StatusConflict, map[string]string{
 			"error": "product is being used and cannot be deleted",
+		})
+
+	case errors.Is(err, domain.ErrProductNotDraft),
+		errors.Is(err, domain.ErrInvalidStatusTransition):
+		writeJSON(w, http.StatusConflict, map[string]string{
+			"error": err.Error(),
 		})
 
 	case errors.Is(err, domain.ErrProductBarcodeExists):
@@ -347,7 +422,7 @@ func writeProductError(
 		})
 
 	default:
-		log.Printf("ERROR unhandled product error: %+v", err)
+		slog.Error("unhandled product error", "error", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{
 			"error": "internal server error",
 		})

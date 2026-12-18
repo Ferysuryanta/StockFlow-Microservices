@@ -45,9 +45,13 @@ The Catalog handler maps known domain errors to HTTP responses (verified 2026-12
 | Invalid product/category input, including malformed UUID in path or body | 400 |
 | Product references a category that does not exist | 400 |
 | Product/category not found | 404 |
+| Product variant not found, or it belongs to another product | 404 |
 | Duplicate product SKU or barcode | 409 |
 | Duplicate category slug | 409 |
 | Product/category cannot be deleted because it is in use | 409 |
+| Product is not `DRAFT` and cannot be hard deleted ([ADR-009](../architecture/adr/ADR-009-product-lifecycle.md)) | 409 |
+| Status transition not allowed by the lifecycle (ADR-009) | 409 |
+| Request body larger than 1 MiB | 400 |
 | Unexpected internal error | 500 |
 
 Every Catalog endpoint returns errors as a JSON object with `Content-Type: application/json`:

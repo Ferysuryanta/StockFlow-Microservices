@@ -3,7 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 
 	"github.com/Ferysuryanta/StockFlow-Microservices/services/catalog-service/internal/domain"
@@ -133,7 +133,6 @@ func (h *CategoryHandler) UpdateCategory(w http.ResponseWriter, r *http.Request)
 		category)
 
 	if err != nil {
-		log.Printf("Update category failed: %+v", err)
 		writeCategoryError(w, err)
 		return
 	}
@@ -155,7 +154,6 @@ func (h *CategoryHandler) DeleteCategory(w http.ResponseWriter, r *http.Request)
 
 	// 3. Handle errors
 	if err != nil {
-		log.Printf("Delete category failed: %+v", err)
 		writeCategoryError(w, err)
 		return
 	}
@@ -186,7 +184,7 @@ func writeCategoryError(w http.ResponseWriter, err error) {
 		message = "Category is being used by products"
 
 	default:
-		log.Printf("ERROR unhandled category error: %+v", err)
+		slog.Error("unhandled category error", "error", err)
 	}
 
 	w.Header().Set("Content-Type", "application/json")

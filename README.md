@@ -256,8 +256,10 @@ The service follows a layered structure:
 - Advanced search filters for multiple category IDs and statuses.
 - Sorting and pagination in the advanced search flow.
 - PostgreSQL error mapping for known duplicate, foreign-key, and not-found conditions.
+- Product and variant lifecycle (`DRAFT` → `ACTIVE` → `DISCONTINUED`/`INACTIVE`) with dedicated status endpoints; hard delete only while `DRAFT` ([ADR-009](docs/architecture/adr/ADR-009-product-lifecycle.md)).
+- Runtime hardening (ENH-015): JSON structured logs, request logging, panic recovery, 1 MiB request-body limit, server timeouts and graceful shutdown on `SIGINT`/`SIGTERM`.
 
-These capabilities were manually exercised during development using Postman. Automated test coverage is a later work item.
+Automated coverage: handler tests with in-memory fakes, domain tests for the lifecycle matrix, and PostgreSQL integration tests for the repository (run in CI; see [Local quality checks](#local-quality-checks)).
 
 ---
 
@@ -484,7 +486,7 @@ The roadmap is incremental. A phase is not considered complete merely because it
 | 2 | Solution architecture | Completed as initial design |
 | 3 | Database design and local infrastructure foundation | Initial foundation completed; service schemas continue to evolve |
 | 4 | Go backend foundation | Foundation completed |
-| 5.1 | Catalog Service | Implemented foundation; CRUD and search manually exercised |
+| 5.1 | Catalog Service | Implemented: CRUD, search, product lifecycle ([ADR-009](docs/architecture/adr/ADR-009-product-lifecycle.md)); handler and PostgreSQL integration tests in CI |
 | 5.2 | Inventory Service | Partial: health endpoint and schema; business API not started |
 | 5.3 | Order Service | Planned |
 | 5.x | API Gateway and synchronous service integration | Planned |
@@ -498,9 +500,9 @@ The roadmap is incremental. A phase is not considered complete merely because it
 
 ### Upcoming engineering work
 
-1. Complete and verify Catalog API documentation against current DTOs and handlers.
-2. Add automated unit and integration tests.
-3. Implement Inventory Service.
+1. M2: Inventory decision gate (stock grain, quantity/UOM, ledger guarantees, how Inventory validates a variant's lifecycle status).
+2. M3: Inventory stock ledger slice.
+3. Implement Inventory Service business API.
 4. Implement Order Service.
 5. Add inter-service integration and Kafka workflows.
 6. Introduce security, resilience, observability, and deployment automation.

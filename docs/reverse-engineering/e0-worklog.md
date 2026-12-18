@@ -165,3 +165,22 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
 - TD-10: `docs/README.md` names the authoritative document per topic. Four superseded documents carry Historical banners (none deleted). Stale "Planned" statuses corrected in `database-overview.md`, `database-architecture.md` and the C4 container diagram.
 - TD-11: `docs/quality/branch-hygiene-report-2026-12-18.md` proposes deleting nine merged or stale remote branches, with an archive tag for `feature/enterprise-reverse-engineering`. **No branch deleted**; awaiting approval.
 - Documentation only; no code, migration or Git history changed.
+
+## Milestone M1 (Catalog product lifecycle) checkpoint — 2026-12-18
+
+- The project owner approved the four lifecycle rules, recorded as [ADR-009](../architecture/adr/ADR-009-product-lifecycle.md) (Accepted). Transition graph, product/variant rules and the consumer table are in the ADR. Adjustments for DISCONTINUED/INACTIVE stock stay open as BQ-011 (M2).
+- Catalog migration `000003_product_lifecycle_status`:
+  - Widens both status CHECKs and sets the default to `DRAFT`.
+  - Existing rows are unchanged. Verified: a byte-identical product snapshot across the upgrade from version 2; the seed stays 10/20 `ACTIVE`.
+  - The rollback refuses to run while DRAFT/DISCONTINUED rows exist, and never rewrites data. Refusal and recovery (`force 3`) were verified on a disposable database.
+- API:
+  - `PATCH /products/{id}/status` and `PATCH /products/{id}/variants/{variantId}/status`.
+  - `DELETE` returns 409 unless the product is DRAFT. `PUT` no longer changes status.
+  - Changes run under row locks; a concurrent activate/delete test passes.
+- Bug found while testing: variants created in one transaction share `created_at`, so their order was not deterministic. Fixed with an `sku` tie-breaker.
+- ENH-015 (partial):
+  - Timeouts, graceful shutdown and JSON `slog` logs for Catalog and Inventory.
+  - Request logging, panic recovery and a 1 MiB body limit for Catalog.
+  - Verified that a request still in flight at SIGTERM completed with 200 before a clean exit.
+- `ProductVariantStatusChanged` is specified in [e5-catalog-events.md](../enterprise/e5-catalog-events.md), not implemented (no broker).
+- CI: a Catalog upgrade-from-v2 step and ACTIVE seed assertions were added.

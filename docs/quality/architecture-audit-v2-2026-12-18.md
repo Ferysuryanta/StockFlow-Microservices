@@ -2,7 +2,7 @@
 
 - **Baseline:** `main` at `867dd033511f4d569dd7f2e83100b783b9076a92` (merge of PR #11). CI on this commit: **success**.
 - **Supersedes:** the "Recommended next steps", "Prioritised backlog" and "Recommended next engineering task" sections of [`fresh-repository-audit-2026-12-18.md`](fresh-repository-audit-2026-12-18.md). Its findings remain valid as history.
-- **Status:** **Accepted** by the project owner on 2026-12-18 (plan and milestone order M0 → M1 → M2 → M3). M0 delivered; see the E0 worklog.
+- **Status:** **Accepted** by the project owner on 2026-12-18 (plan and milestone order M0 → M1 → M2 → M3). M0 delivered. M1 delivered (four lifecycle rules approved 2026-12-18; [ADR-009](../architecture/adr/ADR-009-product-lifecycle.md)). See the E0 worklog.
 - **Nature:** Assessment and plan only. No source code, migration or Git history was changed to produce it.
 - **Evidence labels:** **[V]** verified by execution in this audit; **[R]** verified by reading code or docs; **[D]** stated only in documentation, not verified; **[U]** unknown.
 
