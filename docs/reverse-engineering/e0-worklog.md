@@ -105,3 +105,12 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
 - Added the revalidation document to the root README.
 - Evidence boundary: the complete original 42-PDF source archive is not mounted in the current execution environment. Two H1/H2 PDFs and the existing adoption traceability CSV are present locally, but they are insufficient to claim a new exhaustive E0 matrix. No source attributes, keys or cardinalities were invented in this checkpoint.
 - E0 remains open. Next meaningful work requires restoring/accessing the complete source archive or choosing an independently approved implementation slice with business invariants.
+
+
+## Fresh repository audit checkpoint — 2026-12-18
+
+- Audited `main` at `2f8d875` on branch `claude/gracious-feynman-76eist`; report: `docs/quality/fresh-repository-audit-2026-12-18.md`.
+- Ordered migration execution (disposable PostgreSQL 16.15; no Docker daemon available for PG18): Catalog and Order pass up → down → up. **Inventory `000003` fails on clean install** (`chk_movement_consistency` already exists) because `000001` was edited in place in `6e41251`; CI does not detect this because it skips `000003`.
+- Catalog API defects reproduced live: lost variant attributes in list/search, HTTP 500 for duplicate SKU, unknown category, malformed UUID and invalid category update; advanced-search echoes request limit.
+- Source archive still unavailable; no E0 source evidence added. E0 remains open.
+- No source code, migration or CI file changed in this checkpoint.
