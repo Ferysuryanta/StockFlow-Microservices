@@ -110,7 +110,7 @@ Open questions:
 | BQ-007 | Costing | Valuation method and cost adjustment policy | Finance owner | Open |
 | BQ-008 | Billing/payment | Partial settlement, overpayment, reversal and reconciliation | Finance owner | Open |
 | BQ-009 | IAM | Organization/facility scope and separation of duties | Security/business owner | Open |
-| BQ-010 | Returns | Inspection, disposition, restock and refund rules | Operations/Finance owner | Open |
-| BQ-011 | Product lifecycle × inventory | Whether stock adjustments and cycle counts are allowed for DISCONTINUED and INACTIVE variants (product statuses themselves decided in [ADR-009](../architecture/adr/ADR-009-product-lifecycle.md)) | Inventory owner | Open (M2) |
+| BQ-010 | Returns | Inspection, disposition, restock and refund rules | Operations/Finance owner | **Partially decided** (ADR-006 decision R): every customer return goes to inspection stock and is not sellable until accepted; rejected stock goes to blocked and is scrapped. **Still open:** refund timing (before or after inspection), who may record an inspection result, inspection SLA |
+| BQ-011 | Product lifecycle × inventory | Whether stock adjustments and cycle counts are allowed for DISCONTINUED and INACTIVE variants (product statuses themselves decided in [ADR-009](../architecture/adr/ADR-009-product-lifecycle.md)) | Inventory owner | **Decided** (ADR-006): allowed for ACTIVE, DISCONTINUED and INACTIVE with a mandatory reason code; refused for DRAFT |
 
 No open business question is to be silently converted into an implementation default.

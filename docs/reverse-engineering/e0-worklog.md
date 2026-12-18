@@ -184,3 +184,29 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
   - Verified that a request still in flight at SIGTERM completed with 200 before a clean exit.
 - `ProductVariantStatusChanged` is specified in [e5-catalog-events.md](../enterprise/e5-catalog-events.md), not implemented (no broker).
 - CI: a Catalog upgrade-from-v2 step and ACTIVE seed assertions were added.
+
+## Milestone M2 (Inventory decision gate) checkpoint — 2026-12-18
+
+- Owner decisions:
+  - quantities follow the common ERP pattern ("global standard"): `NUMERIC(18,3)` in base UOM, UN/ECE Rec 20 codes;
+  - customer returns require inspection before they become sellable;
+  - BQ-011 is decided "yes", with a mandatory reason code;
+  - Catalog outages make postings fail-closed (`503`).
+  - Recommendations for grain, posting header, DB-enforced ledger, idempotency scope and row locks were approved.
+- [ADR-006](../architecture/adr/ADR-006-inventory-ledger-and-balance.md) is **Accepted**, with a decision table, an operation-by-status table and updated open decisions.
+- BQ-002 decided for Phase 1. BQ-010 partially decided (refund timing, inspection authority and SLA stay open). BQ-011 decided.
+- Deliverables:
+  - [migration plan](../database/inventory-m3-migration-plan.md): Catalog `000004`, Inventory `000006`–`000009`, guarded rollbacks, backfill rules for the 20 seed movements, verification list;
+  - [OpenAPI 3.1 draft](../api/inventory-api-draft.yaml): linted with Redocly, 0 errors; unauthenticated until M5, stated explicitly.
+- Findings raised during the analysis:
+  - Catalog has no variant lookup endpoint;
+  - there is no movement type for returns;
+  - per-row idempotency keys cannot represent multi-line postings;
+  - `inventories.product_id` must come from Catalog.
+  - All four are addressed by the plan.
+- M3 is split: **M3a** (core ledger, quantity type, Catalog variant endpoint, receipts/adjustments) and **M3b** (returns, inspection, scrap).
+- Documentation only. No code, migration or Git history changed. Committed as `f53af08` and pushed to the working branch at the owner's request, without a PR.
+- Re-check the same day:
+  - fixed four OpenAPI/worklog inconsistencies;
+  - tested the migration plan's assumptions on a disposable PostgreSQL 16 database;
+  - replaced the session-flag balance guard with `pg_trigger_depth()`, because any client could set the flag and edit balances directly ([plan §6](../database/inventory-m3-migration-plan.md#6-feasibility-checks-performed-2026-12-18)).
