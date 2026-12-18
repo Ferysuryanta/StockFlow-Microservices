@@ -1,5 +1,7 @@
 # Second-Pass Repository Audit
 
+> **Historical (2026-12-18):** all findings AUD-01…AUD-08 are resolved on `main`, verified against the current code, CI and README in [Architecture Audit v2](../quality/architecture-audit-v2-2026-12-18.md): Catalog fixes, service ports, module path, Order seed repair, tests and CI, and README service status. See also [Repository Traceability Revalidation](../quality/repository-traceability-revalidation.md). Kept for traceability; do not update.
+
 **Branch:** `feature/enterprise-reverse-engineering`  
 **Review type:** Static source and migration inspection  
 **Execution status:** No Go build, test, Docker Compose startup, or SQL migration was executed in this pass.

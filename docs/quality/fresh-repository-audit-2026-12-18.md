@@ -247,6 +247,8 @@ The bounded-context map, ownership rules and "a context is not automatically a m
 
 ## 10. Recommended next steps (in order)
 
+> Superseded after PR #11: see [Architecture Audit v2 and Execution Plan](architecture-audit-v2-2026-12-18.md) for the current plan. Sections 10–12 are kept as history.
+
 1. **Decide the Inventory 000003 remediation approach** (Section 12) — your decision required.
 2. Implement migration-chain integrity: fix `000003` (+ `.down`), and replace the CI file list with `golang-migrate` running every migration, asserting the final version, and performing up → down → up.
 3. Fix Catalog defects C1–C6 with handler-level tests (no domain decisions involved). Treat C7/A4 separately as a business decision.

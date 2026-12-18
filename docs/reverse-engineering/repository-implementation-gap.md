@@ -1,5 +1,7 @@
 # Repository Implementation Gap — Enterprise Target
 
+> **Historical (2026-12-18):** static review of an earlier baseline. For the current implementation status and gaps, see [Architecture Audit v2](../quality/architecture-audit-v2-2026-12-18.md) Sections 2–3. Kept for traceability; do not update.
+
 **Status:** Static repository review, not runtime verification.
 
 ## 1. Current implementation baseline

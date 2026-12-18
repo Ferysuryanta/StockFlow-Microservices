@@ -618,3 +618,5 @@ These are working design artefacts, not evidence that all enterprise capabilitie
 - [Engineering Quality Gate](docs/quality/engineering-quality-gate.md)
 - [Repository Traceability Revalidation](docs/quality/repository-traceability-revalidation.md)
 - [Fresh Repository Audit (2026-12-18)](docs/quality/fresh-repository-audit-2026-12-18.md)
+- [Architecture Audit v2 and Execution Plan (2026-12-18)](docs/quality/architecture-audit-v2-2026-12-18.md) — accepted milestone plan
+- [Documentation index](docs/README.md) — which document is authoritative for each topic

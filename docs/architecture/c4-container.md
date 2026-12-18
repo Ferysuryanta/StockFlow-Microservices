@@ -12,9 +12,9 @@ flowchart TB
     Gateway[Envoy API Gateway<br/>planned]
 
     Catalog[Catalog Service<br/>Go]
-    Inventory[Inventory Service<br/>Go]
-    Order[Order Service<br/>Go]
-    User[User Service<br/>Python]
+    Inventory[Inventory Service<br/>Go, health endpoint + schema]
+    Order[Order Service<br/>Go, schema only]
+    User[Identity and Access Service<br/>Python, planned]
 
     CatalogDB[(PostgreSQL<br/>catalog_db)]
     InventoryDB[(PostgreSQL<br/>inventory_db)]

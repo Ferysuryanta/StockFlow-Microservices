@@ -1,5 +1,7 @@
 # Enterprise Capability Baseline
 
+> **Historical (2026-12-18):** superseded by [Enterprise Business Capability and Process Baseline](../business-analysis/enterprise-capability-and-process-baseline.md) and the [E1 process validation register](../enterprise/e1-process-validation-register.md). Kept for traceability; do not update.
+
 **Status:** Draft target taxonomy for source reconciliation.
 
 This document defines the analysis categories for StockFlow's enterprise-wide target. It is not yet a final bounded-context or microservice decomposition. Each capability must be reconciled with H1/H2 and supplementary source diagrams during E0 and E1.

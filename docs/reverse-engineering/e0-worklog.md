@@ -147,3 +147,21 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
 - No CI revision ever applied `000003`. Databases created at `d367b1f` and migrated with the `6e41251` files did apply it. Developer databases are unknown and must be inspected with the ADR-008 procedure.
 - Verified scenarios S1–S6, a negative control, the ADR-008 diagnostic query, the CI assertions and the Catalog integration tests. All were run on a disposable PostgreSQL 16.15 cluster; PostgreSQL 18 is pending CI.
 - E0-E item "Current migrations inspected in full, including ordered up/down behavior" is now evidenced for Inventory `000001`–`000003`. "Local database migration history and actual schema state inspected" remains open.
+
+
+## Architecture audit v2 checkpoint — 2026-12-18
+
+- Baseline `main` at `867dd03` (PR #11 merged, CI green). Report: `docs/quality/architecture-audit-v2-2026-12-18.md`.
+- New evidence findings: no SHA-256 digest is recorded in the repository although E0-A ticks the hash recheck (SE-2); `h1(1)(1).pdf`/`h2(1)(1).pdf` cited in H1/H2 reviews are not among the 42 registered filenames (SE-3). Source archive still unavailable (SE-1).
+- Verified on a disposable migrated Inventory DB: seed balances reconcile to movements, but the schema does not prevent balance changes without movements or updates/deletes of posted movements (no triggers). Recorded as the key M2 decision.
+- No E0 DoD box changed in this checkpoint; correcting the E0-A tick is proposed in milestone M0 pending approval.
+
+
+## Milestone M0 (baseline governance) checkpoint — 2026-12-18
+
+- Architecture Audit v2 accepted by the project owner; milestone order M0 → M1 → M2 → M3.
+- DI-1…DI-3: clarification sections added to ADR-001, ADR-003 and ADR-004; **no decision changed**. BQ-001 marked decided for Phase 1 by ADR-001; BQ-003 narrowed (expiry duration decided by ADR-003; timing, partial allocation and re-reservation stay open).
+- SE-2: E0-A "SHA-256 recheck" **unticked**, because no digest is stored in the repository. SE-3 and the archive location are recorded as EQ-001/EQ-002 in `source-model-inventory.md`.
+- TD-10: `docs/README.md` names the authoritative document per topic. Four superseded documents carry Historical banners (none deleted). Stale "Planned" statuses corrected in `database-overview.md`, `database-architecture.md` and the C4 container diagram.
+- TD-11: `docs/quality/branch-hygiene-report-2026-12-18.md` proposes deleting nine merged or stale remote branches, with an archive tag for `feature/enterprise-reverse-engineering`. **No branch deleted**; awaiting approval.
+- Documentation only; no code, migration or Git history changed.

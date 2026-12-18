@@ -23,9 +23,9 @@ The target architecture uses database-per-service:
 | Service | Database | Status |
 |---|---|---|
 | Catalog Service | `catalog_db` | Exists and is used |
-| Inventory Service | `inventory_db` | Planned / not verified in this audit |
-| Order Service | `order_db` | Planned / not verified in this audit |
-| User Service | To be finalized | Planned |
+| Inventory Service | `inventory_db` | Schema and seed migrations exist and are verified in CI (v5); no business API uses it yet |
+| Order Service | `order_db` | Schema and seed migrations exist and are verified in CI (v3); no service runtime yet |
+| Identity & Access (User) Service | To be finalized | Planned; scope is IAM only (ADR-004 clarification) |
 
 Each service owns its schema, migrations, and persistence operations. Other services should not directly read or write its database.
 

@@ -74,3 +74,10 @@ These are first-pass checkpoints, not exhaustive key/relationship transcriptions
 The source set contains recurring concepts including Party/Person/Organization, Product, Facility, Requirement, Customer, Communication Event, Order, Shipment, Pricing, Billing, Payment, Work Effort, Approval and Agreement.
 
 These are discovery leads, not a completed canonical entity inventory. Exact attributes and relationships must be verified against each original PDF before they are marked source-explicit.
+
+## Open evidence questions (2026-12-18)
+
+| ID | Question | Evidence | Resolution needed |
+|---|---|---|---|
+| EQ-001 | Which registered files correspond to `h1(1)(1).pdf` and `h2(1)(1).pdf`? These names are cited as the inspected sources in `h1-h2-initial-catalogue.md` and `h1-h2-visual-evidence-checkpoint.md`, but they are **not** among the 42 filenames in the source set above (`h1.pdf`, `h1 (1).pdf`, `h1(1).pdf`, `h2.pdf`, `h2 (1).pdf`, `h2(1).pdf`). They were most likely renamed on download. | Architecture Audit v2, SE-3 | Hash both files and match them to a registered content group. Until then, H1/H2 observations from those reviews carry no confirmed source ID or variant. |
+| EQ-002 | Where is the authoritative copy of the 42-PDF archive kept? | No PDF in the repository or the current environment (SE-1) | Store the archive in an agreed location and commit a filename → SHA-256 register (SE-2). |
