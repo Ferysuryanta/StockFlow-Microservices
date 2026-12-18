@@ -56,8 +56,12 @@ jobs:
         run: go vet ./...
 
   migration-smoke:
-    name: PostgreSQL 18 migration smoke test
+    name: PostgreSQL 18 migration chain (golang-migrate)
     runs-on: ubuntu-latest
+    env:
+      MIGRATE_VERSION: v4.20.1
+      PGPASSWORD: stockflow_ci_password
+      DATABASE_BASE_URL: postgres://stockflow_admin:stockflow_ci_password@localhost:5432
     services:
       postgres:
         image: postgres:18
@@ -76,46 +80,37 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install PostgreSQL client
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.27.3"
+          cache: false
+
+      - name: Install golang-migrate and PostgreSQL client
         run: |
+          go install -tags 'postgres' "github.com/golang-migrate/migrate/v4/cmd/migrate@${MIGRATE_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
 
       - name: Create service databases
-        env:
-          PGPASSWORD: stockflow_ci_password
         run: |
           createdb -h localhost -U stockflow_admin catalog_db
           createdb -h localhost -U stockflow_admin inventory_db
           createdb -h localhost -U stockflow_admin order_db
 
-      - name: Apply Catalog schema and seed
-        env:
-          PGPASSWORD: stockflow_ci_password
-        run: |
-          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d catalog_db -f services/catalog-service/migrations/000001_create_catalog_schema.up.sql
-          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d catalog_db -f services/catalog-service/migrations/000002_seed_catalog_data.up.sql
+      # Every migration is discovered from its directory and applied with the
+      # real migration tool: up -> down -all -> up, with version assertions.
+      - name: Catalog migration round-trip
+        run: scripts/migration-roundtrip.sh services/catalog-service catalog_db
 
-      - name: Apply Inventory schema and seed
-        env:
-          PGPASSWORD: stockflow_ci_password
-        run: |
-          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d inventory_db -f services/inventory-service/migrations/000001_create_inventory_schema.up.sql
-          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d inventory_db -f services/inventory-service/migrations/000002_refine_inventory_schema.up.sql
-          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d inventory_db -f services/inventory-service/migrations/000004_seed_inventory_warehouse.up.sql
-          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d inventory_db -f services/inventory-service/migrations/000005_seed_inventory_data.up.sql
+      - name: Inventory migration round-trip
+        run: scripts/migration-roundtrip.sh services/inventory-service inventory_db
 
-      - name: Apply Order schema and seed
-        env:
-          PGPASSWORD: stockflow_ci_password
-        run: |
-          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d order_db -f services/order-service/migrations/000001_create_order_schema.up.sql
-          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d order_db -f services/order-service/migrations/000002_fix_order_item_variant_uniqueness.up.sql
-          psql -v ON_ERROR_STOP=1 -h localhost -U stockflow_admin -d order_db -f services/order-service/migrations/000003_seed_order_data.up.sql
+      - name: Order migration round-trip
+        run: scripts/migration-roundtrip.sh services/order-service order_db
 
       - name: Assert seeded row counts
-        env:
-          PGPASSWORD: stockflow_ci_password
         run: |
           test "$(psql -At -h localhost -U stockflow_admin -d catalog_db -c 'SELECT count(*) FROM products')" = "10"
           test "$(psql -At -h localhost -U stockflow_admin -d catalog_db -c 'SELECT count(*) FROM product_variants')" = "20"
@@ -123,3 +118,16 @@ jobs:
           test "$(psql -At -h localhost -U stockflow_admin -d inventory_db -c 'SELECT count(*) FROM stock_movements')" = "20"
           test "$(psql -At -h localhost -U stockflow_admin -d order_db -c 'SELECT count(*) FROM orders')" = "5"
           test "$(psql -At -h localhost -U stockflow_admin -d order_db -c 'SELECT count(*) FROM order_items')" = "10"
+
+      # Runs after the row-count assertions; the tests create and delete
+      # their own rows and leave the seeded data unchanged.
+      - name: Catalog repository integration tests
+        working-directory: services/catalog-service
+        env:
+          CATALOG_TEST_DATABASE_URL: postgres://stockflow_admin:stockflow_ci_password@localhost:5432/catalog_db?sslmode=disable
+        run: go test -race -count=1 -run Integration -v ./internal/repository/...
+
+      - name: Assert Inventory integrity constraints
+        run: |
+          test "$(psql -At -h localhost -U stockflow_admin -d inventory_db -c "SELECT count(*) FROM pg_constraint WHERE conname IN ('chk_reservation_status', 'chk_movement_consistency', 'chk_movement_metadata')")" = "3"
+          psql -At -h localhost -U stockflow_admin -d inventory_db -c "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'chk_reservation_status'" | grep -q "CANCELLED"

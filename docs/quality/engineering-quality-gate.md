@@ -24,7 +24,7 @@ The quality programme must therefore distinguish:
 | Go formatting | `.github/workflows/ci.yml` runs `gofmt -l` for Catalog and Inventory | Present |
 | Go automated tests | CI runs `go test -race -count=1 ./...` for Catalog and Inventory | Command present; coverage and test-case depth still need assessment |
 | Static analysis | CI runs `go vet ./...` for Catalog and Inventory | Present |
-| PostgreSQL clean-install smoke | CI starts PostgreSQL 18 and applies Catalog, Inventory and Order migrations/seeds | Present |
+| PostgreSQL migration chain | CI starts PostgreSQL 18 and runs every migration with golang-migrate: `up` → `down -all` → `up`, version and file-structure assertions (since 2026-12-18, ADR-008). Previously a hand-written file list that skipped Inventory 000003. | Present |
 | Seed assertions | CI checks selected row counts for Catalog, Inventory and Order | Present |
 | Local repeatability | Root Makefile exposes `fmt`, `test`, `vet`, `check` | Present |
 | Database ownership | Database-per-service is documented and reflected in current schema direction | Design baseline present |
@@ -47,6 +47,8 @@ Earlier static audit notes must not be treated as current defects without checki
 | Catalog UpdateProduct missing error return | Current handler returns immediately after `writeProductError` | Resolved in current baseline |
 | Catalog advanced-search total-page calculation | Earlier finding referenced old code; current service must be rechecked at the exact calculation and covered by tests | Verification required |
 | Inventory migration 000002 conflicts with 000001 | Current 000002 is an explicit no-op documenting baseline reconciliation | Clean-install issue addressed; diverged persistent DB history still requires inspection |
+| Catalog returned 500 for client errors and dropped variant attributes in list/search (found 2026-12-18, C1–C6) | Fixed: UUID validation, complete error mapping, correct FK constraint name, JSON tag, normalised search limit | Covered by handler tests and PostgreSQL repository integration tests in CI |
+| Inventory migration 000003 duplicates constraints already in 000001 (found 2026-12-18) | 000003 converted to a documented no-op: `up` only verifies the baseline constraints, `down` is empty; 000001/000002 unchanged (ADR-008); CI now runs the full chain with golang-migrate | Fixed and verified on PostgreSQL 16; PostgreSQL 18 pending CI |
 | Order seed contains shell/query text in numeric value | Current `000003_seed_order_data.up.sql` contains ordinary SQL seed tuples | Earlier defect appears corrected; retain CI smoke coverage |
 | Catalog/Inventory port and DB port defaults | Not fully re-audited in this checkpoint | Open verification item |
 | Go module path consistency | Not fully re-audited in this checkpoint | Open verification item |

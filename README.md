@@ -485,15 +485,15 @@ The roadmap is incremental. A phase is not considered complete merely because it
 | 3 | Database design and local infrastructure foundation | Initial foundation completed; service schemas continue to evolve |
 | 4 | Go backend foundation | Foundation completed |
 | 5.1 | Catalog Service | Implemented foundation; CRUD and search manually exercised |
-| 5.2 | Inventory Service | Planned / next implementation area |
+| 5.2 | Inventory Service | Partial: health endpoint and schema; business API not started |
 | 5.3 | Order Service | Planned |
 | 5.x | API Gateway and synchronous service integration | Planned |
 | 6 | Kafka and event-driven architecture | Planned |
 | 7 | Security and resilience | Planned |
-| 8 | Automated testing and quality gates | Planned |
+| 8 | Automated testing and quality gates | Partial: Go checks and migration round-trip in CI; unit/integration test depth minimal |
 | 9 | Observability | Planned |
 | 10 | Kubernetes and local deployment | Planned |
-| 11 | CI/CD automation | Planned |
+| 11 | CI/CD automation | Partial: CI only; no CD |
 | 12 | SaaS evolution and advanced business capabilities | Future direction |
 
 ### Upcoming engineering work
@@ -601,6 +601,8 @@ Contributions and future implementation should keep this README and the detailed
 
 Run `make check` from the repository root to check Go formatting, tests (race detector), and static analysis for Catalog and Inventory. `make fmt` formats Go source files. The current Order service is migration-only and is not yet included in Go checks.
 
+Run `make migration-roundtrip DATABASE_BASE_URL=postgres://<user>:<password>@localhost:5433` to check every service's migration chain with [golang-migrate](https://github.com/golang-migrate/migrate) (`up` → `down -all` → `up`). Catalog repository integration tests run against a migrated database when `CATALOG_TEST_DATABASE_URL` is set (they are skipped otherwise): `cd services/catalog-service && CATALOG_TEST_DATABASE_URL=postgres://<user>:<password>@localhost:5433/<disposable_db>?sslmode=disable go test -run Integration ./internal/repository/...`. The migration round-trip uses temporary `<service>_migration_test` databases and does not touch `catalog_db`, `inventory_db` or `order_db`. Requires `migrate` built with the `postgres` tag (`go install -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.20.1`) and `psql`. Before migrating an existing local Inventory database, follow the inspection procedure in [ADR-008](docs/architecture/adr/ADR-008-inventory-migration-000003-remediation.md).
+
 
 - `docs/quality/engineering-quality-gate.md` — evidence-based assessment of current CI, testing, security, reliability and release gates.
 
@@ -615,3 +617,4 @@ These are working design artefacts, not evidence that all enterprise capabilitie
 
 - [Engineering Quality Gate](docs/quality/engineering-quality-gate.md)
 - [Repository Traceability Revalidation](docs/quality/repository-traceability-revalidation.md)
+- [Fresh Repository Audit (2026-12-18)](docs/quality/fresh-repository-audit-2026-12-18.md)

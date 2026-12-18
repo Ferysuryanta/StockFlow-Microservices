@@ -1,36 +1,17 @@
-
 -- ============================================================
 -- StockFlow: Inventory Database
 -- Rollback: 000003_complete_inventory_constraints
--- ============================================================
-
-
--- Remove stock movement constraints.
-
-ALTER TABLE stock_movements
-    DROP CONSTRAINT chk_movement_metadata;
-
-ALTER TABLE stock_movements
-    DROP CONSTRAINT chk_movement_consistency;
-
-
--- Restore original reservation status constraint.
-
-ALTER TABLE reservations
-    DROP CONSTRAINT chk_reservation_status;
-
-ALTER TABLE reservations
-    ADD CONSTRAINT chk_reservation_status
-        CHECK (
-            status IN (
-                       'PENDING',
-                       'CONFIRMED',
-                       'RELEASED',
-                       'EXPIRED'
-                )
-            );
-
-
--- ============================================================
--- END OF ROLLBACK
+--
+-- DOCUMENTED NO-OP. See ADR-008.
+--
+-- Migration 000001 owns chk_reservation_status (including CANCELLED),
+-- chk_movement_consistency and chk_movement_metadata. Migration 000003
+-- makes no schema change, so its rollback makes none either.
+--
+-- The original rollback dropped those constraints and removed CANCELLED.
+-- That left a version-2 schema weaker than 000001 declares, and it failed
+-- if any reservation was already CANCELLED.
+--
+-- Rolling back to version 2 keeps these constraints; the rollback of
+-- 000001 removes them together with the tables.
 -- ============================================================

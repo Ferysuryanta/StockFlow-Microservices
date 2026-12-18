@@ -18,7 +18,7 @@ type ProductVariant struct {
 	ProductID  string         `json:"product_id"`
 	SKU        string         `json:"sku"`
 	Barcode    string         `json:"barcode,omitempty"`
-	Attributes map[string]any `json:"attribute"`
+	Attributes map[string]any `json:"attributes"`
 	Status     string         `json:"status"`
 	CreatedAt  time.Time      `json:"created_at"`
 	UpdatedAt  time.Time      `json:"updated_at"`

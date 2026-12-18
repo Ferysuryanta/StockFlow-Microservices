@@ -54,6 +54,10 @@ func (s *ProductService) CreateProduct(
 		return nil, fmt.Errorf("%w: category_id is required", domain.ErrInvalidProductInput)
 	}
 
+	if !isValidUUID(product.CategoryID) {
+		return nil, fmt.Errorf("%w: invalid category ID format", domain.ErrInvalidProductInput)
+	}
+
 	// Validate product name.
 	product.Name = strings.TrimSpace(product.Name)
 	if product.Name == "" {
@@ -179,8 +183,8 @@ func (s *ProductService) GetAllProducts(ctx context.Context, filter domain.Produ
 // GetProductByID retrieves a product and its variants by ID.
 func (s *ProductService) GetProductByID(ctx context.Context, id string) (*domain.Product, error) {
 	id = strings.TrimSpace(id)
-	if id == "" {
-		return nil, domain.ErrInvalidProductInput
+	if err := validateProductID(id); err != nil {
+		return nil, err
 	}
 
 	product, err := s.repo.FindByID(ctx, id)
@@ -207,14 +211,17 @@ func (s *ProductService) UpdateProduct(
 	product.Description = strings.TrimSpace(product.Description)
 	product.Status = strings.ToUpper(strings.TrimSpace(product.Status))
 
-	if id == "" {
-		return nil, fmt.Errorf(
-			"%w: product ID is required",
-			domain.ErrInvalidProductInput)
+	if err := validateProductID(id); err != nil {
+		return nil, err
 	}
 
 	if product.CategoryID == "" {
 		return nil, fmt.Errorf("%w: category ID is required",
+			domain.ErrInvalidProductInput)
+	}
+
+	if !isValidUUID(product.CategoryID) {
+		return nil, fmt.Errorf("%w: invalid category ID format",
 			domain.ErrInvalidProductInput)
 	}
 
@@ -251,9 +258,8 @@ func (s *ProductService) DeleteProduct(
 
 	id = strings.TrimSpace(id)
 
-	if id == "" {
-		return fmt.Errorf("%w: product ID is required",
-			domain.ErrInvalidProductInput)
+	if err := validateProductID(id); err != nil {
+		return err
 	}
 
 	if err := s.repo.Delete(ctx, id); err != nil {
@@ -401,15 +407,27 @@ func normalizeAdvancedProductFilter(
 	return filter, nil
 }
 
-func isValidUUID(value string) bool {
-	uuidPattern := `^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`
+var uuidPattern = regexp.MustCompile(
+	`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
-	matched, err := regexp.MatchString(uuidPattern, value)
-	if err != nil {
-		return false
+// isValidUUID reports whether value is a canonical textual UUID. Validating
+// identifiers before they reach PostgreSQL turns malformed input into a
+// client error instead of an "invalid input syntax for type uuid" failure.
+func isValidUUID(value string) bool {
+	return uuidPattern.MatchString(value)
+}
+
+// validateProductID checks a product identifier taken from the request path.
+func validateProductID(id string) error {
+	if id == "" {
+		return fmt.Errorf("%w: product ID is required", domain.ErrInvalidProductInput)
 	}
 
-	return matched
+	if !isValidUUID(id) {
+		return fmt.Errorf("%w: invalid product ID format", domain.ErrInvalidProductInput)
+	}
+
+	return nil
 }
 
 // calculateTotalPages returns the number of pages required for totalData rows.

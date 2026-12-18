@@ -105,3 +105,45 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
 - Added the revalidation document to the root README.
 - Evidence boundary: the complete original 42-PDF source archive is not mounted in the current execution environment. Two H1/H2 PDFs and the existing adoption traceability CSV are present locally, but they are insufficient to claim a new exhaustive E0 matrix. No source attributes, keys or cardinalities were invented in this checkpoint.
 - E0 remains open. Next meaningful work requires restoring/accessing the complete source archive or choosing an independently approved implementation slice with business invariants.
+
+
+## Fresh repository audit checkpoint — 2026-12-18
+
+- Audited `main` at `2f8d875` on branch `claude/gracious-feynman-76eist`; report: `docs/quality/fresh-repository-audit-2026-12-18.md`.
+- Ordered migration execution (disposable PostgreSQL 16.15; no Docker daemon available for PG18): Catalog and Order pass up → down → up. **Inventory `000003` fails on clean install** (`chk_movement_consistency` already exists) because `000001` was edited in place in `6e41251`; CI does not detect this because it skips `000003`.
+- Catalog API defects reproduced live: lost variant attributes in list/search, HTTP 500 for duplicate SKU, unknown category, malformed UUID and invalid category update; advanced-search echoes request limit.
+- Source archive still unavailable; no E0 source evidence added. E0 remains open.
+- No source code, migration or CI file changed in this checkpoint.
+
+
+## Migration chain remediation checkpoint — 2026-12-18
+
+- Project owner approved Option A for Inventory 000003 (ADR-008).
+- `000003` up is idempotent (drop-if-exists + re-add with the `000001` definitions); `000003` down is a documented no-op.
+- CI migration job now uses golang-migrate v4.20.1 with directory discovery, `up` → `down -all` → `up`, version and file-structure assertions, seed counts, and Inventory constraint assertions.
+- Verified locally on PostgreSQL 16.15: all three services round-trip; dirty-v3 recovery and original-history re-apply give constraint definitions identical to a clean install; a failing 000003 rolls back atomically; the old 000003 makes the round-trip script fail.
+- E0-E evidence: "Current migrations inspected in full, including ordered up/down behavior" is now supported by executable evidence for clean install. The persistent-database item remains open.
+
+
+## Catalog defect remediation checkpoint — 2026-12-18
+
+- Fixed audit findings C1–C6 in the Catalog Service. No schema or domain-model decision was involved:
+  - C1: `domain.ProductVariant.Attributes` JSON tag `attribute` → `attributes`; list/search now return variant attributes.
+  - C2: product and category IDs (path and body) are validated as UUIDs in the service layer → 400.
+  - C3: `ErrProductSKUAlreadyExists` → 409; `ErrProductInUse` → 409 (the error-mapping part of C7).
+  - C4: FK constraint name corrected to `products_category_id_fkey` → unknown category is 400.
+  - C5: advanced search reports the normalised limit.
+  - C6: category validation errors wrap `ErrInvalidCategoryInput`; all category errors go through `writeCategoryError` (JSON, 400/404/409/500).
+- `CategoryService` now depends on a `CategoryRepository` interface (previously declared but unused) so it can be tested.
+- Tests added: handler tests with in-memory repositories (24 test cases), a domain JSONB decoding test, and PostgreSQL repository integration tests (run in the CI migration job). The integration and domain tests fail when the old constraint name or JSON tag is restored.
+- Live HTTP probes against a seeded database confirm every audit reproduction now returns the expected status.
+- Still open: product-lifecycle decision (A4/C7); Catalog server hardening (timeouts, graceful shutdown).
+
+
+## Inventory 000003 refinement checkpoint — 2026-12-18
+
+- At the owner's request, the idempotent `000003` (`1ae9dab`) was replaced with a **documented no-op**: `up` executes no DDL and only verifies the three baseline constraints, and `down` is empty. `000001`/`000002` unchanged; no migration deleted; numbering preserved.
+- Evidence: a normalised `pg_dump --schema-only` comparison shows that the current `000001` produces the same schema as the current `000001` without the three constraints plus the original `000003`.
+- No CI revision ever applied `000003`. Databases created at `d367b1f` and migrated with the `6e41251` files did apply it. Developer databases are unknown and must be inspected with the ADR-008 procedure.
+- Verified scenarios S1–S6, a negative control, the ADR-008 diagnostic query, the CI assertions and the Catalog integration tests. All were run on a disposable PostgreSQL 16.15 cluster; PostgreSQL 18 is pending CI.
+- E0-E item "Current migrations inspected in full, including ordered up/down behavior" is now evidenced for Inventory `000001`–`000003`. "Local database migration history and actual schema state inspected" remains open.

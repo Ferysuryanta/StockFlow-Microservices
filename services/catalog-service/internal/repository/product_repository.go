@@ -677,7 +677,9 @@ func handleProductDatabaseError(err error) error {
 		}
 
 	case "23503":
-		if pgErr.ConstraintName == "product_category_id_fkey" {
+		// PostgreSQL names the inline FK on products.category_id
+		// "products_category_id_fkey" (table_column_fkey).
+		if pgErr.ConstraintName == "products_category_id_fkey" {
 			return domain.ErrProductCategoryNotFound
 		}
 	}

@@ -1,6 +1,6 @@
 # Current-State Gap and Incremental Migration Strategy
 
-**Status:** Working proposal. Static migration inspection only; no SQL migration has been executed in this review.
+**Status:** Working proposal. The "Current repository facts" were originally a static inspection; they were re-verified by executing every migration with golang-migrate on 2026-12-18 (see the checkpoint at the end and ADR-008).
 
 ## Current repository facts
 
@@ -15,9 +15,11 @@
 
 Current migration 000001 declares `warehouses`, variant-oriented `inventories`, `reservations`, `reservation_items`, and `stock_movements`. It already declares `product_variant_id`, unique (warehouse, variant), and inventory/variant composite uniqueness.
 
-Migration 000002_refine_inventory_schema.up.sql is written against an older schema: it attempts to add the already-present `product_variant_id`, drop legacy constraints/columns absent from 000001, and add a second variant key. The chain is not clean-install safe as checked in.
+Migration 000002_refine_inventory_schema is a documented no-op (reconciled on 2026-12-11).
 
-Migration 000004 seeds a warehouse; 000005 seeds 20 inventory balances and 20 receipt movements. There is no 000003 migration file found in the current migration directory search. Confirm exact directory contents before asserting numbering completeness.
+Migration 000003_complete_inventory_constraints exists. Before 2026-12-18 it failed on every clean install because 000001 had been edited in place to contain the same constraints. It is now a documented no-op. Its `up` makes no schema change and only verifies that the `000001` baseline constraints exist; its `down` is a pure no-op (ADR-008). Every intended effect of the original `000003` is already produced by `000001`, as verified by a normalised `pg_dump` comparison.
+
+Migration 000004 seeds a warehouse; 000005 seeds 20 inventory balances and 20 receipt movements.
 
 Inventory has a minimal Go health endpoint; business inventory APIs are not implemented.
 
@@ -27,7 +29,7 @@ Inventory has a minimal Go health endpoint; business inventory APIs are not impl
 - Orders contain customer reference, status, currency, subtotal/total and idempotency key.
 - Order items retain product/variant IDs and SKU/product-name/quantity/unit-price snapshots.
 - Migration 000002 changes NULL uniqueness semantics using `NULLS NOT DISTINCT`.
-- Migration 000003 seed SQL is corrupted: a shell command and unrelated Inventory query appear inside the A5 Notebook numeric values.
+- Migration 000003 seed SQL was corrupted historically and was repaired on 2026-12-11; it now applies and rolls back cleanly.
 - No Order Go runtime or business API is present in the audited tree.
 
 ## Gap summary
@@ -43,7 +45,7 @@ Inventory has a minimal Go health endpoint; business inventory APIs are not impl
 | Fulfillment | Not confirmed implemented | Shipment, package, receipt, delivery and returns |
 | Finance | Not confirmed implemented | Billing, payment, payment application, AP/AR readiness |
 | IAM | No enterprise IAM context confirmed | Organization/facility scoped authorization |
-| Platform | Compose only starts PostgreSQL; no visible CI workflow in initial search | Service runtime, messaging, gateway, test and observability automation |
+| Platform | Compose only starts PostgreSQL; CI runs Go checks and migration round-trips | Service runtime, messaging, gateway, test and observability automation |
 
 ## Safe migration approach
 
@@ -77,3 +79,12 @@ The continuation branch contains these targeted corrections:
 - Unit test added for pagination page-count boundaries.
 - CI workflow added for gofmt, `go test -race`, and `go vet` in Catalog and Inventory.
 - The changes have not yet been executed in a local runtime or verified by a completed GitHub Actions run at the time of this update.
+
+
+## Migration chain checkpoint (2026-12-18)
+
+- Executed with golang-migrate v4.20.1 on PostgreSQL 16.15 (disposable): Catalog (v2), Inventory (v5) and Order (v3) all pass `up` → `down -all` → `up`.
+- Inventory 000003 remediated per ADR-008 as a documented no-op: no DDL; `up` asserts the baseline constraints, `down` is empty. `000001` and `000002` unchanged. (An intermediate idempotent drop-and-re-add version, `1ae9dab`, was superseded the same day.)
+- Verified with golang-migrate: clean install; recovery from dirty v3; databases already at v5 via the idempotent version; v2 → v5; rollback to v2 with `CANCELLED` rows. In each case the schema is identical to the `000001` baseline (`pg_dump`). A legacy, diverged v2 database is stopped at v3 with an explicit message, and no DDL is executed.
+- CI now discovers migrations from each directory and runs `scripts/migration-roundtrip.sh`, replacing the hand-written file list that skipped Inventory 000003.
+- Still unverified: PostgreSQL 18 (pending the CI run), and any developer's persistent database. Use the read-only procedure in ADR-008 before migrating one.

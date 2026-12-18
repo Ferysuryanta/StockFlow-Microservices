@@ -49,3 +49,14 @@ To complete this document, record:
 - The actual `schema_migrations` columns.
 - Commands used to apply and inspect migrations.
 - Backup and restore procedure.
+
+
+## Lessons from Inventory migration 000003 (2026-12-18)
+
+Inventory `000001` was edited in place after `000003` was written, so `000003` became impossible to apply on a clean database, and a hand-written CI file list hid the failure. See [ADR-008](../architecture/adr/ADR-008-inventory-migration-000003-remediation.md). Resulting rules:
+
+1. Never edit a committed migration to absorb a later one. Add a new migration instead.
+2. Run migrations only with the migration tool (`golang-migrate`), with files discovered from the directory. `make migration-roundtrip` and CI do `up` → `down -all` → `up`.
+3. When a migration must be neutralised, convert it into a documented no-op that keeps its number and file name, and prove schema equivalence with a normalised `pg_dump --schema-only` comparison.
+4. Prefer a no-op that verifies its preconditions and fails loudly over one that silently succeeds on a diverged database.
+5. Clean-install success is not evidence of upgrade safety. Inspect `schema_migrations` and the actual schema of every persistent database before migrating it.

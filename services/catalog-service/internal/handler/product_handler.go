@@ -269,7 +269,7 @@ func (h *ProductHandler) AdvancedSearchProducts(
 		Data: products,
 		Pagination: dto.PaginationResponse{
 			Page:       result.Page,
-			Limit:      request.Limit,
+			Limit:      result.Limit,
 			TotalData:  result.TotalData,
 			TotalPages: result.TotalPages,
 		},
@@ -326,6 +326,16 @@ func writeProductError(
 			"error": "product not found",
 		})
 
+	case errors.Is(err, domain.ErrProductSKUAlreadyExists):
+		writeJSON(w, http.StatusConflict, map[string]string{
+			"error": "product sku already exists",
+		})
+
+	case errors.Is(err, domain.ErrProductInUse):
+		writeJSON(w, http.StatusConflict, map[string]string{
+			"error": "product is being used and cannot be deleted",
+		})
+
 	case errors.Is(err, domain.ErrProductBarcodeExists):
 		writeJSON(w, http.StatusConflict, map[string]string{
 			"error": "product barcode already exists",
@@ -337,6 +347,7 @@ func writeProductError(
 		})
 
 	default:
+		log.Printf("ERROR unhandled product error: %+v", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{
 			"error": "internal server error",
 		})

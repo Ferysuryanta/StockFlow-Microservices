@@ -30,11 +30,7 @@ func (h *CategoryHandler) GetAllCategories(
 	categries, err := h.categoryService.GetAllCategories(r.Context())
 
 	if err != nil {
-		http.Error(
-			w,
-			"Failed to retrieve categories",
-			http.StatusInternalServerError,
-		)
+		writeCategoryError(w, err)
 		return
 	}
 
@@ -58,20 +54,7 @@ func (h *CategoryHandler) GetCategoryByID(
 
 	// 3. Handle errors
 	if err != nil {
-		if errors.Is(err, domain.ErrCategoryNotFound) {
-			http.Error(
-				w,
-				"Category not found",
-				http.StatusNotFound,
-			)
-			return
-		}
-
-		http.Error(
-			w,
-			"Failed to retrieve category",
-			http.StatusInternalServerError,
-		)
+		writeCategoryError(w, err)
 		return
 	}
 
@@ -92,10 +75,9 @@ func (h *CategoryHandler) CreateCategory(
 	var request dto.CreatedCategoryRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-		http.Error(
-			w,
-			"Invalid request body",
-			http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{
+			"error": "invalid request body",
+		})
 		return
 	}
 
@@ -111,10 +93,7 @@ func (h *CategoryHandler) CreateCategory(
 		category)
 
 	if err != nil {
-		http.Error(
-			w,
-			err.Error(),
-			http.StatusBadRequest)
+		writeCategoryError(w, err)
 		return
 	}
 
@@ -135,10 +114,9 @@ func (h *CategoryHandler) UpdateCategory(w http.ResponseWriter, r *http.Request)
 	var request dto.UpdateCategoryRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-		http.Error(
-			w,
-			"Invalid request body",
-			http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{
+			"error": "invalid request body",
+		})
 		return
 	}
 
@@ -153,11 +131,6 @@ func (h *CategoryHandler) UpdateCategory(w http.ResponseWriter, r *http.Request)
 		r.Context(),
 		id,
 		category)
-
-	//if err != nil {
-	//	writeCategoryError(w, err)
-	//	return
-	//}
 
 	if err != nil {
 		log.Printf("Update category failed: %+v", err)
@@ -212,6 +185,8 @@ func writeCategoryError(w http.ResponseWriter, err error) {
 		statusCode = http.StatusConflict
 		message = "Category is being used by products"
 
+	default:
+		log.Printf("ERROR unhandled category error: %+v", err)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
