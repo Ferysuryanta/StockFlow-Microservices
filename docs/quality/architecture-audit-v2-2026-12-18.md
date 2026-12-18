@@ -2,6 +2,7 @@
 
 - **Baseline:** `main` at `867dd033511f4d569dd7f2e83100b783b9076a92` (merge of PR #11). CI on this commit: **success**.
 - **Supersedes:** the "Recommended next steps", "Prioritised backlog" and "Recommended next engineering task" sections of [`fresh-repository-audit-2026-12-18.md`](fresh-repository-audit-2026-12-18.md). Its findings remain valid as history.
+- **Status:** **Accepted** by the project owner on 2026-12-18 (plan and milestone order M0 → M1 → M2 → M3). M0 delivered; see the E0 worklog.
 - **Nature:** Assessment and plan only. No source code, migration or Git history was changed to produce it.
 - **Evidence labels:** **[V]** verified by execution in this audit; **[R]** verified by reading code or docs; **[D]** stated only in documentation, not verified; **[U]** unknown.
 
@@ -34,7 +35,7 @@ These items are verified and form the project baseline. Change them only with a 
 | P8 | **Order snapshots**: SKU, product name and unit price copied into `order_items`; `NUMERIC(19,2)` money with currency | Matches the "committed transactions snapshot commercial values" rule | [R] |
 | P9 | **Local-first Compose**: PostgreSQL bound to `127.0.0.1`, per-service DB roles, no secrets committed | Satisfies NFR-001/002 | [R] |
 | P10 | **Governance artefacts**: bounded-context map ownership rules, E1 cross-process invariants, evidence labels [S]/[I]/[P]/[U], ADOPT/ADAPT/DEFER/REJECT method, E0 DoD, enhancement-backlog delivery rule | Sound and consistent with the master strategy | [R] |
-| P11 | **Accepted ADRs 001–004 and 008** | Approved decisions; see Section 3.1 for the clarifications they need | [R] |
+| P11 | **Accepted ADRs 001–004 and 008** | Approved decisions; clarifications for DI-1…DI-3 added in M0 without changing any decision | [R] |
 
 ---
 

@@ -101,9 +101,9 @@ Open questions:
 
 | Question ID | Topic | Decision needed | Required owner | Status |
 |---|---|---|---|---|
-| BQ-001 | Warehouse/facility | Single facility vs multiple sites in first release | Product/business owner | Open |
+| BQ-001 | Warehouse/facility | Single facility vs multiple sites in first release | Product/business owner | **Decided for Phase 1:** single warehouse ([ADR-001](../architecture/adr/001-single-warehouse.md)); multi-site remains open for later releases |
 | BQ-002 | Inventory grain | Warehouse, location, owner, condition, lot, serial dimensions | Inventory owner | Open |
-| BQ-003 | Reservation | Reservation timing, expiry, partial allocation and release | Sales/Inventory owner | Open |
+| BQ-003 | Reservation | Reservation timing, partial allocation, release and re-reservation (default expiry of 15 minutes decided in [ADR-003](../architecture/adr/003-reservation-expiration.md)) | Sales/Inventory owner | Open (expiry duration decided) |
 | BQ-004 | Procurement | RFQ and PO approval thresholds | Procurement owner | Open |
 | BQ-005 | Receiving | Partial, rejected and over-receipt policies | Procurement/Warehouse owner | Open |
 | BQ-006 | Fulfillment | Partial shipment, backorder and cancellation cutoff | Sales/Operations owner | Open |

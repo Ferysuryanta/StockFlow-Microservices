@@ -1,5 +1,7 @@
 # Repository-to-Model Traceability
 
+> **Historical (2026-12-18):** this is the initial pre-hardening audit. For the current repository state, see [Architecture Audit v2](../quality/architecture-audit-v2-2026-12-18.md) and [Repository Traceability Revalidation](../quality/repository-traceability-revalidation.md). Kept for traceability; do not update.
+
 **Status:** Initial repository audit; not a final mapping.
 
 ## Repository baseline

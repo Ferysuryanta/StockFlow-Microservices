@@ -24,9 +24,9 @@ The cross-service arrows represent intended integration paths, not currently ver
 | Service | Owns | Status |
 |---|---|---|
 | Catalog | Categories, products, product variants | Implemented schema |
-| Inventory | Stock balances, stock movements, reservations | Planned |
-| Order | Order headers, order items, order lifecycle | Planned |
-| User | User-related records | Planned; database naming/design TBD |
+| Inventory | Stock balances, stock movements, reservations | Schema implemented (migrations verified in CI); business API not implemented |
+| Order | Order headers, order items, order lifecycle | Schema implemented (migrations verified in CI); runtime not implemented |
+| Identity & Access (User) | Authentication identities, credentials, IAM roles and memberships only (ADR-004 clarification) | Planned; database naming/design TBD |
 
 ## 3. Rules
 

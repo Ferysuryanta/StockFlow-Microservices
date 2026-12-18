@@ -4,7 +4,8 @@ E0 is complete only when source evidence and current repository facts are reprod
 
 ## E0-A — Source extraction
 - [ ] All 42 PDFs indexed with stable source identifiers.
-- [x] SHA-256 recheck identifies 34 unique content groups and 7 exact duplicate groups (8 duplicate copies beyond first).
+- [ ] SHA-256 recheck identifies 34 unique content groups and 7 exact duplicate groups (8 duplicate copies beyond first).
+  - *Unticked on 2026-12-18 (Architecture Audit v2, SE-2): the grouping result is recorded, but no SHA-256 digest is stored anywhere in the repository, so it cannot be independently reproduced. Re-tick once a per-file hash register (filename → SHA-256) is committed.*
 - [ ] Every distinct-content variant compared semantically; no version selected by filename alone.
 - [ ] Every entity and attribute recorded with source file/page.
 - [ ] Source spelling retained; canonical alias stored separately.
