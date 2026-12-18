@@ -114,3 +114,12 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
 - Catalog API defects reproduced live: lost variant attributes in list/search, HTTP 500 for duplicate SKU, unknown category, malformed UUID and invalid category update; advanced-search echoes request limit.
 - Source archive still unavailable; no E0 source evidence added. E0 remains open.
 - No source code, migration or CI file changed in this checkpoint.
+
+
+## Migration chain remediation checkpoint — 2026-12-18
+
+- Project owner approved Option A for Inventory 000003 (ADR-008).
+- `000003` up is idempotent (drop-if-exists + re-add with the `000001` definitions); `000003` down is a documented no-op.
+- CI migration job now uses golang-migrate v4.20.1 with directory discovery, `up` → `down -all` → `up`, version and file-structure assertions, seed counts, and Inventory constraint assertions.
+- Verified locally on PostgreSQL 16.15: all three services round-trip; dirty-v3 recovery and original-history re-apply give constraint definitions identical to a clean install; a failing 000003 rolls back atomically; the old 000003 makes the round-trip script fail.
+- E0-E evidence: "Current migrations inspected in full, including ordered up/down behavior" is now supported by executable evidence for clean install. The persistent-database item remains open.
