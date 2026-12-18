@@ -56,7 +56,7 @@ Operations by effective status:
 | New purchase / replenishment receipt | ✅ | ❌ | ❌ | ❌ |
 | Sale, order line, stock reservation | ✅ | ✅ remaining stock | ❌ | ❌ |
 | Customer return | ✅ | ✅ | ✅ | n/a |
-| Inventory adjustment / cycle count | **Open:** decided in M2 (BQ-011) | | | ❌ |
+| Inventory adjustment / cycle count (reason code required; BQ-011, [ADR-006](ADR-006-inventory-ledger-and-balance.md)) | ✅ | ✅ | ✅ | ❌ |
 
 Inventory and Order are not implemented yet, so nothing enforces this table today. M3 (Inventory) and M5 (Order) must enforce it. How they learn the status (synchronous call or local projection) is M2 decision (f).
 
@@ -96,5 +96,5 @@ This was verified on a disposable database.
 ## Follow-ups
 
 - **E5:** the `ProductVariantStatusChanged` event is *specified* in [e5-catalog-events.md](../../enterprise/e5-catalog-events.md) but not implemented. There is no broker yet, per the "no decorative technology" constraint.
-- **M2:** decide adjustments and counts for INACTIVE/DISCONTINUED stock (BQ-011), and how Inventory validates the variant status.
+- **M2 (decided 2026-12-18, ADR-006):** adjustments and counts are allowed for non-DRAFT stock with a reason code (BQ-011). Customer returns go to inspection stock first. Inventory validates the variant status by calling Catalog synchronously, fail-closed.
 - **Not decided here:** category lifecycle.

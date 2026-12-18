@@ -1,0 +1,439 @@
+openapi: 3.1.0
+info:
+  title: StockFlow Inventory Service API
+  version: 0.1.0-draft
+  summary: Draft contract for the Inventory stock ledger (M2 deliverable, not implemented).
+  description: |
+    **Status: draft for review. Nothing in this file is implemented yet.**
+
+    Implements the decisions in ADR-006 "Decision (M2)" and ADR-009.
+
+    Rules that apply to every posting endpoint:
+    - `Idempotency-Key` header is required. Replaying the same key with the same
+      payload returns the original posting with `200` and posts nothing. The same
+      key with a different payload returns `409`.
+    - Each variant is validated synchronously against Catalog before posting.
+      If Catalog is unreachable, the request is refused with `503` and
+      `Retry-After` (fail-closed); retry with the same `Idempotency-Key`.
+    - `product_id` and `base_uom` are taken from Catalog, never from the client.
+    - Quantities are decimal strings in the variant's base unit of measure
+      (UN/ECE Recommendation 20), up to 3 decimals. Count units (`H87`, `C62`)
+      accept whole numbers only.
+    - A posting is atomic: all lines are applied or none.
+
+    Milestones: endpoints tagged `M3a` (receipts, adjustments, balances,
+    movements) come first; `M3b` (returns, inspection, scrap) follow.
+    Reservation endpoints are designed in M4.
+servers:
+  - url: http://localhost:8082/api/v1
+    description: Local Inventory Service
+# No authentication until Identity & Access exists (milestone M5). This is an
+# explicit, documented gap, not an omission: every operation is unauthenticated
+# in local Phase 1 development.
+security: []
+tags:
+  - name: M3a
+    description: Core stock ledger (receipts, adjustments, balances, movements).
+  - name: M3b
+    description: Customer returns, inspection and scrap.
+paths:
+  /stock-postings/receipts:
+    post:
+      tags: [M3a]
+      operationId: postReceipt
+      summary: Receive stock (purchase or replenishment).
+      description: Allowed only for variants whose effective status is ACTIVE (ADR-009).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptRequest'
+      responses:
+        '201': { $ref: '#/components/responses/PostingCreated' }
+        '200': { $ref: '#/components/responses/PostingReplayed' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/CatalogUnavailable' }
+  /stock-postings/adjustments:
+    post:
+      tags: [M3a]
+      operationId: postAdjustment
+      summary: Adjust stock (cycle count, damage, expiry, found, correction).
+      description: |
+        Allowed for ACTIVE, DISCONTINUED and INACTIVE variants; refused for DRAFT
+        (BQ-011). A reason code is mandatory on every line. A negative adjustment
+        that would make stock negative is refused with 409.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequest'
+      responses:
+        '201': { $ref: '#/components/responses/PostingCreated' }
+        '200': { $ref: '#/components/responses/PostingReplayed' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/CatalogUnavailable' }
+  /stock-postings/{postingId}:
+    get:
+      tags: [M3a]
+      operationId: getPosting
+      summary: Get one posting with its movements.
+      parameters:
+        - name: postingId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Posting found.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Posting' }
+        '404': { $ref: '#/components/responses/Error' }
+  /inventories:
+    get:
+      tags: [M3a]
+      operationId: listInventories
+      summary: List stock balances.
+      parameters:
+        - name: warehouse_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: variant_id
+          in: query
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Balances.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Balance' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/Error' }
+  /inventories/{inventoryId}/movements:
+    get:
+      tags: [M3a]
+      operationId: listMovements
+      summary: Movement history of one balance, newest first.
+      parameters:
+        - name: inventoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Movements.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Movement' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '404': { $ref: '#/components/responses/Error' }
+  /stock-postings/returns:
+    post:
+      tags: [M3b]
+      operationId: postReturn
+      summary: Receive a customer return into inspection stock (not sellable).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnRequest'
+      responses:
+        '201': { $ref: '#/components/responses/PostingCreated' }
+        '200': { $ref: '#/components/responses/PostingReplayed' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/CatalogUnavailable' }
+  /stock-postings/inspections:
+    post:
+      tags: [M3b]
+      operationId: postInspection
+      summary: Record an inspection result (accept to unrestricted, reject to blocked).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionRequest'
+      responses:
+        '201': { $ref: '#/components/responses/PostingCreated' }
+        '200': { $ref: '#/components/responses/PostingReplayed' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/CatalogUnavailable' }
+  /stock-postings/scraps:
+    post:
+      tags: [M3b]
+      operationId: postScrap
+      summary: Write off blocked stock.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScrapRequest'
+      responses:
+        '201': { $ref: '#/components/responses/PostingCreated' }
+        '200': { $ref: '#/components/responses/PostingReplayed' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/CatalogUnavailable' }
+components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Unique per operation type. Kept permanently as part of the ledger.
+      schema: { type: string, minLength: 1, maxLength: 150 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+  responses:
+    PostingCreated:
+      description: Posting applied.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Posting' }
+    PostingReplayed:
+      description: Replay of an earlier request with the same key and payload; nothing was posted.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Posting' }
+    Error:
+      description: |
+        Error. 400 invalid input or fractional quantity for a count unit;
+        404 unknown warehouse or variant; 409 insufficient stock, status not
+        allowed (ADR-009), or idempotency key reused with a different payload.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    CatalogUnavailable:
+      description: Catalog could not be reached; nothing was posted. Retry with the same key.
+      headers:
+        Retry-After:
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Quantity:
+      type: string
+      pattern: '^[0-9]{1,15}(\.[0-9]{1,3})?$'
+      description: Positive decimal in base UOM, sent as a string to avoid floating-point loss.
+      examples: ['10', '2.500']
+    SignedQuantity:
+      type: string
+      pattern: '^-?[0-9]{1,15}(\.[0-9]{1,3})?$'
+      description: Non-zero signed decimal in base UOM.
+    SourceDocument:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [GOODS_RECEIPT, CYCLE_COUNT, CUSTOMER_RETURN, INSPECTION, MANUAL]
+        id:
+          type: string
+          maxLength: 100
+          description: External document number or ID.
+    ReceiptRequest:
+      type: object
+      required: [warehouse_id, source, lines]
+      additionalProperties: false
+      properties:
+        warehouse_id: { type: string, format: uuid }
+        source: { $ref: '#/components/schemas/SourceDocument' }
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [variant_id, quantity]
+            additionalProperties: false
+            properties:
+              variant_id: { type: string, format: uuid }
+              quantity: { $ref: '#/components/schemas/Quantity' }
+    AdjustmentRequest:
+      type: object
+      required: [warehouse_id, source, lines]
+      additionalProperties: false
+      properties:
+        warehouse_id: { type: string, format: uuid }
+        source: { $ref: '#/components/schemas/SourceDocument' }
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [variant_id, quantity_delta, reason_code]
+            additionalProperties: false
+            properties:
+              variant_id: { type: string, format: uuid }
+              quantity_delta: { $ref: '#/components/schemas/SignedQuantity' }
+              reason_code: { $ref: '#/components/schemas/ReasonCode' }
+              note: { type: string, maxLength: 500 }
+    ReturnRequest:
+      type: object
+      required: [warehouse_id, source, lines]
+      additionalProperties: false
+      properties:
+        warehouse_id: { type: string, format: uuid }
+        source: { $ref: '#/components/schemas/SourceDocument' }
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [variant_id, quantity]
+            additionalProperties: false
+            properties:
+              variant_id: { type: string, format: uuid }
+              quantity: { $ref: '#/components/schemas/Quantity' }
+    InspectionRequest:
+      type: object
+      required: [warehouse_id, source, lines]
+      additionalProperties: false
+      properties:
+        warehouse_id: { type: string, format: uuid }
+        source: { $ref: '#/components/schemas/SourceDocument' }
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [variant_id, accepted_quantity, rejected_quantity]
+            additionalProperties: false
+            description: At least one of the two quantities must be greater than zero.
+            properties:
+              variant_id: { type: string, format: uuid }
+              accepted_quantity: { type: string, pattern: '^[0-9]{1,15}(\.[0-9]{1,3})?$' }
+              rejected_quantity: { type: string, pattern: '^[0-9]{1,15}(\.[0-9]{1,3})?$' }
+    ScrapRequest:
+      type: object
+      required: [warehouse_id, source, lines]
+      additionalProperties: false
+      properties:
+        warehouse_id: { type: string, format: uuid }
+        source: { $ref: '#/components/schemas/SourceDocument' }
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [variant_id, quantity]
+            additionalProperties: false
+            properties:
+              variant_id: { type: string, format: uuid }
+              quantity: { $ref: '#/components/schemas/Quantity' }
+    ReasonCode:
+      type: string
+      enum: [CYCLE_COUNT, DAMAGE, EXPIRY, FOUND, CORRECTION]
+    Posting:
+      type: object
+      required: [id, operation_type, idempotency_key, source, posted_at, movements]
+      properties:
+        id: { type: string, format: uuid }
+        operation_type:
+          type: string
+          enum: [RECEIPT, ADJUSTMENT, RETURN, INSPECTION, SCRAP]
+        idempotency_key: { type: string }
+        source: { $ref: '#/components/schemas/SourceDocument' }
+        posted_at: { type: string, format: date-time }
+        movements:
+          type: array
+          items: { $ref: '#/components/schemas/Movement' }
+    Movement:
+      type: object
+      required: [id, posting_id, inventory_id, movement_type, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        posting_id: { type: string, format: uuid }
+        inventory_id: { type: string, format: uuid }
+        movement_type:
+          type: string
+          enum: [RECEIPT, ADJUSTMENT, RESERVE, RELEASE, FULFILL, RETURN, INSPECTION_ACCEPT, INSPECTION_REJECT, SCRAP]
+        on_hand_delta: { $ref: '#/components/schemas/SignedDelta' }
+        reserved_delta: { $ref: '#/components/schemas/SignedDelta' }
+        inspection_delta: { $ref: '#/components/schemas/SignedDelta' }
+        blocked_delta: { $ref: '#/components/schemas/SignedDelta' }
+        reason_code: { type: [string, 'null'] }
+        reverses_movement_id: { type: [string, 'null'], format: uuid }
+        created_at: { type: string, format: date-time }
+    SignedDelta:
+      type: string
+      pattern: '^-?[0-9]{1,15}(\.[0-9]{1,3})?$'
+    Balance:
+      type: object
+      required: [id, warehouse_id, product_id, variant_id, base_uom, quantity_on_hand, quantity_reserved, quantity_available]
+      properties:
+        id: { type: string, format: uuid }
+        warehouse_id: { type: string, format: uuid }
+        product_id: { type: string, format: uuid }
+        variant_id: { type: string, format: uuid }
+        base_uom: { type: string, examples: [H87] }
+        quantity_on_hand:
+          $ref: '#/components/schemas/Quantity'
+          description: Unrestricted (sellable) stock.
+        quantity_reserved: { $ref: '#/components/schemas/Quantity' }
+        quantity_available: { $ref: '#/components/schemas/Quantity' }
+        quantity_in_inspection:
+          $ref: '#/components/schemas/Quantity'
+          description: M3b. Returns awaiting inspection; not sellable.
+        quantity_blocked:
+          $ref: '#/components/schemas/Quantity'
+          description: M3b. Rejected stock awaiting scrap; not sellable.
+        updated_at: { type: string, format: date-time }
+    Pagination:
+      type: object
+      required: [page, limit, total_data, total_pages]
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total_data: { type: integer }
+        total_pages: { type: integer }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
