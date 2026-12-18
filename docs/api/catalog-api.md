@@ -145,6 +145,8 @@ Timestamps are serialized as RFC 3339-compatible JSON strings by Go's time handl
 
 ## 5. Validation and Error Mapping
 
-The service validates product name, category ID, status, variants, SKU, and barcode. Known errors are mapped by the handler to 400, 404, or 409 responses. Unexpected errors return 500.
+The service validates product name, category ID, status, variants, SKU, and barcode. Path and body identifiers must be canonical UUIDs; a malformed UUID returns `400` and never reaches the database. Known errors are mapped by the handler to 400, 404, or 409 responses, always as a JSON `{"error": "..."}` body. Unexpected errors return 500 and are logged. See the error table in [API overview](api-overview.md#4-error-handling).
+
+Change note (2026-12-18): before this date, a duplicate SKU, an unknown category, a malformed UUID and an invalid category update returned 500; category create/read errors were plain text; list and search responses returned `"attributes": null` for every variant; and advanced search echoed `limit: 0` when the request omitted it.
 
 Refer to the DTO and service source code for the exact current validation limits and error messages.

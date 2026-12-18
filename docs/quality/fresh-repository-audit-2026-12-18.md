@@ -3,7 +3,7 @@
 - **Baseline audited:** `main` at `2f8d875fbdeb79194175ca069fea889415cd2376` (merge of PR #10).
 - **Audit branch:** `claude/gracious-feynman-76eist` (identical to `main` at audit start).
 - **Scope:** Read-only audit. No source code, migration or CI file was changed by the audit itself.
-- **Follow-up (same day):** Findings M1, M2, CI1 and D1–D3 were remediated with Option A. See [ADR-008](../architecture/adr/ADR-008-inventory-migration-000003-remediation.md). Catalog findings C1–C7 remain open.
+- **Follow-up (same day):** Findings M1, M2, CI1 and D1–D3 were remediated with Option A. See [ADR-008](../architecture/adr/ADR-008-inventory-migration-000003-remediation.md). Catalog findings C1–C6 were fixed on the same day with handler tests and PostgreSQL integration tests (see the E0 worklog). For C7, only the HTTP error mapping (`409` for a product in use) was fixed; the product-lifecycle decision (deactivate or delete) remains open (A4).
 - **Evidence method:** Git/GitHub API inspection, full reading of service code and migrations, `make check`, ordered migration execution against a disposable PostgreSQL instance, and live HTTP probing of the Catalog Service against seeded data.
 
 ## Evidence limitations

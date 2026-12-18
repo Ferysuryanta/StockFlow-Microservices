@@ -37,17 +37,26 @@ This folder documents the HTTP API contracts currently implemented in StockFlow.
 
 ## 4. Error Handling
 
-The Catalog handler maps known domain errors to HTTP responses. Confirmed mappings include:
+The Catalog handler maps known domain errors to HTTP responses (verified 2026-12-18):
 
 | Condition | HTTP status |
 |---|---:|
-| Invalid product/category input | 400 |
+| Malformed JSON body | 400 |
+| Invalid product/category input, including malformed UUID in path or body | 400 |
+| Product references a category that does not exist | 400 |
 | Product/category not found | 404 |
 | Duplicate product SKU or barcode | 409 |
+| Duplicate category slug | 409 |
 | Product/category cannot be deleted because it is in use | 409 |
 | Unexpected internal error | 500 |
 
-The exact response body can differ by handler. See the service implementation for the authoritative contract.
+Every Catalog endpoint returns errors as a JSON object with `Content-Type: application/json`:
+
+```json
+{ "error": "invalid product input: invalid product ID format" }
+```
+
+These mappings are covered by handler tests (`internal/handler/handler_test.go`) and, for PostgreSQL constraint mapping, by repository integration tests run in CI (`internal/repository/product_repository_integration_test.go`).
 
 ## 5. Scope and Accuracy
 

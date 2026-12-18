@@ -123,3 +123,18 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
 - CI migration job now uses golang-migrate v4.20.1 with directory discovery, `up` → `down -all` → `up`, version and file-structure assertions, seed counts, and Inventory constraint assertions.
 - Verified locally on PostgreSQL 16.15: all three services round-trip; dirty-v3 recovery and original-history re-apply give constraint definitions identical to a clean install; a failing 000003 rolls back atomically; the old 000003 makes the round-trip script fail.
 - E0-E evidence: "Current migrations inspected in full, including ordered up/down behavior" is now supported by executable evidence for clean install. The persistent-database item remains open.
+
+
+## Catalog defect remediation checkpoint — 2026-12-18
+
+- Fixed audit findings C1–C6 in the Catalog Service. No schema or domain-model decision was involved:
+  - C1: `domain.ProductVariant.Attributes` JSON tag `attribute` → `attributes`; list/search now return variant attributes.
+  - C2: product and category IDs (path and body) are validated as UUIDs in the service layer → 400.
+  - C3: `ErrProductSKUAlreadyExists` → 409; `ErrProductInUse` → 409 (the error-mapping part of C7).
+  - C4: FK constraint name corrected to `products_category_id_fkey` → unknown category is 400.
+  - C5: advanced search reports the normalised limit.
+  - C6: category validation errors wrap `ErrInvalidCategoryInput`; all category errors go through `writeCategoryError` (JSON, 400/404/409/500).
+- `CategoryService` now depends on a `CategoryRepository` interface (previously declared but unused) so it can be tested.
+- Tests added: handler tests with in-memory repositories (24 test cases), a domain JSONB decoding test, and PostgreSQL repository integration tests (run in the CI migration job). The integration and domain tests fail when the old constraint name or JSON tag is restored.
+- Live HTTP probes against a seeded database confirm every audit reproduction now returns the expected status.
+- Still open: product-lifecycle decision (A4/C7); Catalog server hardening (timeouts, graceful shutdown).
