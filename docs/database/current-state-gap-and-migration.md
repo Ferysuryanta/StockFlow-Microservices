@@ -17,7 +17,7 @@ Current migration 000001 declares `warehouses`, variant-oriented `inventories`, 
 
 Migration 000002_refine_inventory_schema is a documented no-op (reconciled on 2026-12-11).
 
-Migration 000003_complete_inventory_constraints exists. Before 2026-12-18 it failed on every clean install because 000001 had been edited in place to contain the same constraints. It is now idempotent and its rollback is a no-op (ADR-008).
+Migration 000003_complete_inventory_constraints exists. Before 2026-12-18 it failed on every clean install because 000001 had been edited in place to contain the same constraints. It is now a documented no-op. Its `up` makes no schema change and only verifies that the `000001` baseline constraints exist; its `down` is a pure no-op (ADR-008). Every intended effect of the original `000003` is already produced by `000001`, as verified by a normalised `pg_dump` comparison.
 
 Migration 000004 seeds a warehouse; 000005 seeds 20 inventory balances and 20 receipt movements.
 
@@ -84,6 +84,7 @@ The continuation branch contains these targeted corrections:
 ## Migration chain checkpoint (2026-12-18)
 
 - Executed with golang-migrate v4.20.1 on PostgreSQL 16.15 (disposable): Catalog (v2), Inventory (v5) and Order (v3) all pass `up` → `down -all` → `up`.
-- Inventory 000003 remediated per ADR-008: idempotent up, no-op down. Verified for clean install, recovery from dirty v3, the original `d367b1f` history, rollback with `CANCELLED` rows, and atomic failure on violating data.
+- Inventory 000003 remediated per ADR-008 as a documented no-op: no DDL; `up` asserts the baseline constraints, `down` is empty. `000001` and `000002` unchanged. (An intermediate idempotent drop-and-re-add version, `1ae9dab`, was superseded the same day.)
+- Verified with golang-migrate: clean install; recovery from dirty v3; databases already at v5 via the idempotent version; v2 → v5; rollback to v2 with `CANCELLED` rows. In each case the schema is identical to the `000001` baseline (`pg_dump`). A legacy, diverged v2 database is stopped at v3 with an explicit message, and no DDL is executed.
 - CI now discovers migrations from each directory and runs `scripts/migration-roundtrip.sh`, replacing the hand-written file list that skipped Inventory 000003.
 - Still unverified: PostgreSQL 18 (pending the CI run), and any developer's persistent database. Use the read-only procedure in ADR-008 before migrating one.

@@ -138,3 +138,12 @@ PR #3 merged repository hardening and CI. CI verified Catalog and Inventory Go f
 - Tests added: handler tests with in-memory repositories (24 test cases), a domain JSONB decoding test, and PostgreSQL repository integration tests (run in the CI migration job). The integration and domain tests fail when the old constraint name or JSON tag is restored.
 - Live HTTP probes against a seeded database confirm every audit reproduction now returns the expected status.
 - Still open: product-lifecycle decision (A4/C7); Catalog server hardening (timeouts, graceful shutdown).
+
+
+## Inventory 000003 refinement checkpoint — 2026-12-18
+
+- At the owner's request, the idempotent `000003` (`1ae9dab`) was replaced with a **documented no-op**: `up` executes no DDL and only verifies the three baseline constraints, and `down` is empty. `000001`/`000002` unchanged; no migration deleted; numbering preserved.
+- Evidence: a normalised `pg_dump --schema-only` comparison shows that the current `000001` produces the same schema as the current `000001` without the three constraints plus the original `000003`.
+- No CI revision ever applied `000003`. Databases created at `d367b1f` and migrated with the `6e41251` files did apply it. Developer databases are unknown and must be inspected with the ADR-008 procedure.
+- Verified scenarios S1–S6, a negative control, the ADR-008 diagnostic query, the CI assertions and the Catalog integration tests. All were run on a disposable PostgreSQL 16.15 cluster; PostgreSQL 18 is pending CI.
+- E0-E item "Current migrations inspected in full, including ordered up/down behavior" is now evidenced for Inventory `000001`–`000003`. "Local database migration history and actual schema state inspected" remains open.
