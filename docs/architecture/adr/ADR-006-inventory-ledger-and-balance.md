@@ -1,6 +1,6 @@
 # ADR-006: Inventory Movement Ledger and Balance Projection
 
-- Status: Proposed — not approved
+- Status: Accepted
 - Date: 2026-12-11
 
 ## Context
