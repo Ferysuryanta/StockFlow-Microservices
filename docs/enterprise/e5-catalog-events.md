@@ -48,4 +48,4 @@ Example payload:
 ### Open before implementation
 
 - Retry, DLQ and replay policy, which depends on the broker choice.
-- Whether Inventory keeps a local projection (event-fed) or calls Catalog synchronously (M2 decision f).
+- ~~Whether Inventory keeps a local projection or calls Catalog synchronously.~~ **Decided in M2** ([ADR-006](../architecture/adr/ADR-006-inventory-ledger-and-balance.md) decision f): synchronous call to a new Catalog endpoint `GET /api/v1/variants/{id}`, fail-closed. This event becomes relevant only if a local projection is introduced later.

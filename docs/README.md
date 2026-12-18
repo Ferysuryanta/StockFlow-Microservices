@@ -24,11 +24,13 @@
 | Canonical logical data model (E3) | [database/canonical-logical-data-model.md](database/canonical-logical-data-model.md) | Divergences from the physical schema: Audit v2 §3.3 |
 | Physical schema and migration state | [database/current-state-gap-and-migration.md](database/current-state-gap-and-migration.md) | |
 | Migration rules | [database/migration-strategy.md](database/migration-strategy.md) | Plus ADR-008 |
+| Inventory ledger design and M3 migrations | [architecture/adr/ADR-006-inventory-ledger-and-balance.md](architecture/adr/ADR-006-inventory-ledger-and-balance.md), [database/inventory-m3-migration-plan.md](database/inventory-m3-migration-plan.md) | Plan is a draft; no migration written yet |
 | E3–E6 design gates | [enterprise/e3-e6-design-gate-checklist.md](enterprise/e3-e6-design-gate-checklist.md) | |
 | Event specifications (E5) | [enterprise/e5-catalog-events.md](enterprise/e5-catalog-events.md) | Specified, not implemented |
 | Product lifecycle | [architecture/adr/ADR-009-product-lifecycle.md](architecture/adr/ADR-009-product-lifecycle.md) | |
 | Enhancement backlog | [enterprise/enhancement-backlog.md](enterprise/enhancement-backlog.md) | Sequenced by the Audit v2 milestones |
 | Catalog API | [api/api-overview.md](api/api-overview.md), [api/catalog-api.md](api/catalog-api.md), [api/product-search-api.md](api/product-search-api.md) | No OpenAPI yet (TD-8) |
+| Inventory API (draft) | [api/inventory-api-draft.yaml](api/inventory-api-draft.yaml) | OpenAPI 3.1 draft; not implemented |
 | E0 source inventory and open evidence questions | [reverse-engineering/source-model-inventory.md](reverse-engineering/source-model-inventory.md) | |
 | E0 source families and aliases | [reverse-engineering/source-register.md](reverse-engineering/source-register.md) | |
 | E0 transcription standard | [enterprise/e0-evidence-matrix.md](enterprise/e0-evidence-matrix.md) | |

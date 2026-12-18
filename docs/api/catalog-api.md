@@ -187,3 +187,11 @@ Change note (2026-12-18, M1 / ADR-009): new products start as `DRAFT` instead of
 Change note (2026-12-18, earlier): before this date, a duplicate SKU, an unknown category, a malformed UUID and an invalid category update returned 500; category create/read errors were plain text; list and search responses returned `"attributes": null` for every variant; and advanced search echoed `limit: 0` when the request omitted it.
 
 Refer to the DTO and service source code for the exact current validation limits and error messages.
+
+## 6. Planned (M3a, not implemented)
+
+`GET /api/v1/variants/{id}` returns one variant with:
+- `product_id`, `sku` and `base_uom`;
+- the variant status, the product status and the effective status (ADR-009).
+
+Inventory calls this endpoint before every stock posting ([ADR-006](../architecture/adr/ADR-006-inventory-ledger-and-balance.md) decision f). Variants also gain a `base_uom` attribute (UN/ECE Recommendation 20 code, default `H87`), added by Catalog migration `000004` in the [migration plan](../database/inventory-m3-migration-plan.md).
